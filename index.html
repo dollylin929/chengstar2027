@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>親子學習遊戲館</title>
+<meta name="description" content="給幼兒園到國小孩子的免費學習小遊戲：注音ABC配對、數學遊戲盒、殭屍迷宮知識闖關。">
+<meta property="og:title" content="親子學習遊戲館">
+<meta property="og:description" content="注音ABC配對、數學遊戲盒、殭屍迷宮知識闖關，手機平板電腦都能玩。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{
+  --paper:#FFF9EE; --ink:#23304A; --soft:#5E6A83; --line:#23304A;
+  --sun:#FFD25E; --tomato:#F57A5E; --sky:#6AA8EC; --leaf:#5CC08A; --night:#14261D;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background-image:radial-gradient(#F1E4C8 1.5px,transparent 1.5px);background-size:22px 22px}
+.wrap{max-width:980px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+header{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badges span{font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:700;font-size:22px;width:44px;height:44px;display:grid;place-items:center;
+  border:3px solid var(--line);border-radius:12px;box-shadow:0 4px 0 var(--line)}
+.badges span:nth-child(1){background:var(--tomato);transform:rotate(-5deg)}
+.badges span:nth-child(2){background:var(--sun);transform:rotate(4deg)}
+.badges span:nth-child(3){background:var(--sky);transform:rotate(-3deg)}
+.badges span:nth-child(4){background:var(--leaf);transform:rotate(5deg)}
+h1{margin:6px 0 0;font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.15}
+.lead{margin:0;color:var(--soft);font-size:17px;max-width:40em}
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:3px solid var(--line);border-radius:20px;
+  box-shadow:0 6px 0 var(--line);overflow:hidden;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--line)}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.card:focus-visible{outline:4px solid var(--sky);outline-offset:4px}
+.art{height:130px;display:grid;place-items:center;border-bottom:3px solid var(--line);font-size:54px;line-height:1}
+.art .glyph{font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:700;font-size:46px;letter-spacing:.06em}
+.a1{background:#D9F0FF}.a1 .z{color:#ff6b4a}.a1 .e{color:#7b61ff}
+.a2{background:var(--sun)}
+.a3{background:radial-gradient(120% 90% at 50% 0%,#2a4d39,var(--night));color:#f4e7a1}
+.body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h2{margin:0;font-size:22px;font-weight:900}
+.age{align-self:flex-start;font-size:13px;font-weight:700;border:2px solid var(--line);border-radius:999px;padding:1px 10px;background:var(--paper)}
+.body p{margin:0;color:var(--soft);font-size:15px}
+.play{margin-top:auto;padding-top:10px;font-weight:900;color:var(--ink)}
+.play::after{content:" →"}
+footer{margin-top:40px;color:var(--soft);font-size:14px;line-height:1.8}
+footer b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badges" aria-hidden="true"><span>ㄅ</span><span>A</span><span>1</span><span>+</span></div>
+    <h1>親子學習遊戲館</h1>
+    <p class="lead">給幼兒園到國小孩子的學習小遊戲。打開就能玩，不用下載、不用註冊，手機、平板、電腦都可以。</p>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="zhuyin-abc/">
+      <div class="art a1"><span class="glyph"><span class="z">ㄅㄆㄇ</span> <span class="e">ABC</span></span></div>
+      <div class="body">
+        <span class="age">幼兒園大班</span>
+        <h2>注音ABC配對樂園</h2>
+        <p>聽聲音、看圖片，找出對的注音和英文字母。還有撈魚、射氣球、套圈圈三個小遊戲。</p>
+        <span class="play">開始玩</span>
+      </div>
+    </a>
+
+    <a class="card" href="math-games/">
+      <div class="art a2"><span class="glyph">+ − × ÷</span></div>
+      <div class="body">
+        <span class="age">大班～六年級</span>
+        <h2>數學遊戲盒</h2>
+        <p>加減、乘除、分數、時鐘、錢幣、圖形六種遊戲，依年級出題，也可以分紅藍兩隊比賽。</p>
+        <span class="play">開始玩</span>
+      </div>
+    </a>
+
+    <a class="card" href="zombie-maze/">
+      <div class="art a3">🧟</div>
+      <div class="body">
+        <span class="age">五年級</span>
+        <h2>殭屍迷宮大逃亡</h2>
+        <p>在夜晚的迷宮裡躲殭屍，沿路回答國語、英語、數學、社會、自然的題目才能逃出去。</p>
+        <span class="play">開始玩</span>
+      </div>
+    </a>
+  </main>
+
+  <footer>
+    <p><b>給家長：</b>遊戲紀錄（星星、最佳成績、設定）只存在這台裝置的瀏覽器裡，不會上傳。換手機或清除瀏覽資料後會重新開始。</p>
+  </footer>
+</div>
+</body>
+</html>
