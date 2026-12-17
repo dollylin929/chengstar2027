@@ -1,0 +1,768 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>殭屍迷宮大逃亡</title>
+<meta name="claude:search" content="一款在夜晚迷宮裡躲殭屍的闖關遊戲。玩家操控小男孩往出口跑，沿路要通過國語、英語、數學、社會、自然的問答關卡，答對殭屍會暈倒，答錯殭屍會追得更近。有方向鍵和觸控按鈕，結束後可以複習答錯的題目。類似小精靈式的迷宮追逐加上學科問答。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1712;--panel:#14261d;--line:#24402f;--ink:#eef5ea;--sub:#9fb8a6;--moon:#f4e7a1;--red:#ff5a4e;--ok:#3ccf7a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#1b3427 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);
+  font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;
+  padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+#app{max-width:560px;margin:0 auto;padding-block:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar h1{flex:1;margin:0;font-size:20px;font-weight:900;letter-spacing:.5px;line-height:1.1}
+.hearts{font-size:20px;letter-spacing:2px;color:var(--red)}
+.hearts i{font-style:normal}.hearts i.off{color:#3a4d42}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--sub);font-size:15px}
+.mute{width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px}
+.track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.track span{height:30px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:14px;border:2px solid;opacity:.55}
+.track span.ok{opacity:1;color:#06210f!important;background:var(--ok);border-color:var(--ok)!important}
+.track span.no{opacity:1;color:#fff!important;background:#8a3a34;border-color:#8a3a34!important}
+.track span.now{opacity:1;box-shadow:0 0 0 2px var(--moon)}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:3px solid #2c4a37;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;background:#0a130e}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);gap:8px;justify-content:center;user-select:none;-webkit-user-select:none}
+.pad button{border-radius:16px;background:linear-gradient(#244534,#18301f);border:1px solid #33583f;font-size:24px;font-weight:900;box-shadow:0 4px 0 #0c1a12;touch-action:none}
+.pad button.on{transform:translateY(3px);box-shadow:0 1px 0 #0c1a12;background:#2f5a43}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.hint{text-align:center;color:var(--sub);font-size:13px;margin:0}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(4,10,7,.78);display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.card{width:100%;max-width:520px;background:#f7f2e3;color:#1d2a22;border-radius:22px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5);margin:auto}
+.card h2{margin:0 0 6px;font-size:30px;line-height:1.1;font-weight:900}
+.card p{margin:8px 0}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{color:#fff;font-weight:900;border-radius:999px;padding:3px 12px;font-size:15px}
+.unit{color:#5d6b61;font-size:13px;font-weight:700}
+.qtext{font-size:20px;font-weight:700;line-height:1.5;margin:4px 0 14px!important;white-space:pre-line}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#fff;border:2px solid #d9d0b8;border-radius:14px;padding:12px 14px;font-size:18px;font-weight:700;min-height:52px;display:flex;gap:10px;align-items:center}
+.opt b{flex:none;width:28px;height:28px;border-radius:8px;background:#ece4cd;display:grid;place-items:center;font-size:15px}
+.opt:hover:not(:disabled){border-color:#8aa894}
+.opt.right{background:#d8f5e2;border-color:#2fa862}.opt.right b{background:#2fa862;color:#fff}
+.opt.wrong{background:#fde1dd;border-color:#d9473b}.opt.wrong b{background:#d9473b;color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.6}
+.fb.ok{background:#e1f6e8}.fb.no{background:#fde8e5}
+.fb strong{display:block;font-size:18px;margin-bottom:2px}
+.go{display:block;width:100%;margin-top:14px;background:#1f6b3e;color:#fff;font-weight:900;font-size:19px;border-radius:14px;padding:13px;box-shadow:0 4px 0 #11432a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #11432a}
+.go.alt{background:#e7dfc8;color:#1d2a22;box-shadow:0 4px 0 #c4b892}
+.subjects{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.rules{margin:10px 0 0;padding-left:20px;font-size:15px;color:#3a4a40}
+.rules li{margin:3px 0}
+.best{font-size:14px;color:#5d6b61}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:#fff;border-radius:14px;padding:10px 6px;text-align:center}
+.stats b{display:block;font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:#5d6b61}
+.rows{display:grid;gap:6px;margin:8px 0}
+.srow{display:flex;align-items:center;gap:8px;font-size:15px}
+.srow .bar2{flex:1;height:12px;background:#e7dfc8;border-radius:99px;overflow:hidden}
+.srow .bar2 i{display:block;height:100%;border-radius:99px}
+.rev{background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px;font-size:15px}
+.rev .q{font-weight:700}
+.rev .a{color:#1f6b3e;font-weight:700}
+.rev .e{color:#4b5a50}
+.card h3{margin:16px 0 4px;font-size:18px}
+@media (max-width:380px){.pad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px)}.qtext{font-size:18px}.opt{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app">
+  <div class="bar">
+    <h1>殭屍迷宮大逃亡</h1>
+    <span class="hearts" id="hearts"></span>
+    <span class="clock" id="clock">0:00</span>
+    <button class="mute" id="mute" aria-label="聲音開關">🔊</button>
+  </div>
+  <div class="track" id="track" aria-label="十道考驗進度"></div>
+  <div class="stage"><canvas id="cv" aria-label="迷宮"></canvas></div>
+  <div class="pad" id="pad">
+    <button class="u" data-d="up" aria-label="上">▲</button>
+    <button class="l" data-d="left" aria-label="左">◀</button>
+    <button class="d" data-d="down" aria-label="下">▼</button>
+    <button class="r" data-d="right" aria-label="右">▶</button>
+  </div>
+  <p class="hint">電腦可以用方向鍵或 WASD；手機按住方向鈕，或在迷宮上滑動</p>
+</div>
+
+<div class="ov" id="startOv">
+  <div class="card">
+    <h2>殭屍迷宮大逃亡</h2>
+    <p>天黑了，你在森林迷宮裡迷了路，後面還有一隻殭屍在追！沿路有 10 道知識考驗擋住去路，答完才能過關，最後找到出口逃出去。</p>
+    <div class="subjects" id="subjectChips"></div>
+    <ul class="rules">
+      <li>答題時殭屍會停下來，慢慢想沒關係。</li>
+      <li>答對：殭屍嚇呆 3 秒。答錯：殭屍會追得更近。</li>
+      <li>被殭屍抓到會少一顆心，3 顆心都沒了就要重來。</li>
+      <li>每次的迷宮和題目都不一樣。</li>
+    </ul>
+    <p class="best" id="bestLine"></p>
+    <button class="go" id="startBtn">開始逃跑！</button>
+  </div>
+</div>
+
+<div class="ov" id="qOv" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="qText">
+    <div class="qhead"><span class="chip" id="qChip"></span><span class="unit" id="qUnit"></span></div>
+    <p class="qtext" id="qText"></p>
+    <div class="opts" id="qOpts"></div>
+    <div class="fb" id="qFb" hidden></div>
+    <button class="go" id="qGo" hidden>繼續逃跑 ➜</button>
+  </div>
+</div>
+
+<div class="ov" id="endOv" hidden>
+  <div class="card" id="endCard"></div>
+</div>
+
+<script>
+{
+/* ============ 題庫（依康軒五上 國語／數學／社會／自然、翰林 Dino on the Go! 7 單元重點自編） ============ */
+/* 每題 o[0] 是正確答案，出題時會打亂順序 */
+const SUB={
+  zh:{n:'國語',c:'#e8503f',k:'國'},
+  en:{n:'英語',c:'#2f86e0',k:'英'},
+  ma:{n:'數學',c:'#e89a10',k:'數'},
+  so:{n:'社會',c:'#a35ad8',k:'社'},
+  sc:{n:'自然',c:'#24a85e',k:'自'}
+};
+const Q=[
+/* ---------- 國語 ---------- */
+{s:'zh',u:'學習地圖一・譬喻',q:'「天上的白雲像一團團棉花糖。」\n這句話用了什麼修辭？',o:['譬喻','摹寫','排比','設問'],e:'用「像」把白雲比成棉花糖，是譬喻。'},
+{s:'zh',u:'學習地圖二・摹寫',q:'「溪水嘩啦嘩啦地流，冰涼的水花打在腳上。」\n這句話主要用了哪兩種摹寫？',o:['聽覺和觸覺','視覺和嗅覺','味覺和視覺','嗅覺和味覺'],e:'「嘩啦嘩啦」是聽到的聲音（聽覺），「冰涼」是皮膚的感覺（觸覺）。'},
+{s:'zh',u:'第八課・句型',q:'「弟弟跌倒了，他不但沒有哭，反而＿＿＿＿。」\n空格填哪一個最通順？',o:['自己爬起來繼續跑','哭得更大聲','一直坐在地上','叫媽媽來抱他'],e:'「不但沒……反而……」後面要接和預期相反的結果：沒有哭，反而勇敢地爬起來。'},
+{s:'zh',u:'第二課・事實與觀點',q:'下列哪一句是「客觀事實」，不是個人看法？',o:['臺灣最高的山是玉山。','玉山是世界上最美的山。','爬山是最好玩的運動。','從空中看臺灣一定很感動。'],e:'玉山是臺灣最高峰，可以查證；「最美」「最好玩」「一定很感動」都是個人的感受。'},
+{s:'zh',u:'第九課・議論文',q:'議論文最主要的目的是什麼？',o:['提出看法，並用理由說服讀者','仔細描寫風景','講一個有趣的故事','介紹物品的使用方法'],e:'議論文有論點、論據和結論，重點是說服別人。'},
+{s:'zh',u:'第九課・論據',q:'作者想證明「失敗可以讓人成長」，下列哪一個最適合當作例子？',o:['愛迪生試了很多次失敗，才做出好用的電燈泡','小明今天早餐吃了蛋餅','颱風來了要關好門窗','夏天的天氣很熱'],e:'舉例要和論點有關，愛迪生從失敗中進步，正好支持論點。'},
+{s:'zh',u:'多音字',q:'「他『重』新整理那箱很『重』的書。」\n兩個「重」依序怎麼讀？',o:['ㄔㄨㄥˊ、ㄓㄨㄥˋ','ㄓㄨㄥˋ、ㄔㄨㄥˊ','都讀ㄓㄨㄥˋ','都讀ㄔㄨㄥˊ'],e:'「重新」是再一次，讀ㄔㄨㄥˊ；「很重」是重量大，讀ㄓㄨㄥˋ。'},
+{s:'zh',u:'多音字',q:'「這首『樂』曲讓大家很快『樂』。」\n兩個「樂」依序怎麼讀？',o:['ㄩㄝˋ、ㄌㄜˋ','ㄌㄜˋ、ㄩㄝˋ','都讀ㄌㄜˋ','都讀ㄩㄝˋ'],e:'音樂、樂曲讀ㄩㄝˋ；快樂讀ㄌㄜˋ。'},
+{s:'zh',u:'形近字',q:'下列哪一個詞語有錯字？',o:['再接再勵','迫不及待','一鼓作氣','全神貫注'],e:'正確是「再接再厲」，「厲」是磨利的意思，不是鼓勵的「勵」。'},
+{s:'zh',u:'形近字',q:'「他的話很有道理，大家都＿服了。」\n空格是哪個字？',o:['佩','珮','沛','配'],e:'「佩服」是敬重、心服的意思。'},
+{s:'zh',u:'第五課・標點符號',q:'書名和篇名要用哪一種標點符號？',o:['《　》和〈　〉','「　」','（　）','……'],e:'書名用書名號《　》，篇名用〈　〉。'},
+{s:'zh',u:'第八課・四字詞語',q:'下列哪一個詞語是形容一個人很勇敢？',o:['奮不顧身','膽小如鼠','垂頭喪氣','東張西望'],e:'「奮不顧身」是勇往直前，不顧自身安危。'},
+{s:'zh',u:'學習地圖四・古典詩',q:'一首「絕句」有幾句？',o:['四句','八句','六句','不一定'],e:'絕句四句，律詩八句。'},
+{s:'zh',u:'古典詩',q:'李白〈靜夜思〉：「舉頭望明月，低頭思故鄉。」\n表達了什麼心情？',o:['想念家鄉','開心過節','害怕黑夜','想去旅行'],e:'看著月亮，想起遠方的家鄉，是思鄉的心情。'},
+{s:'zh',u:'閱讀策略・摘要',q:'摘要一篇文章的大意時，應該怎麼做？',o:['留下重要的人、事、物，刪去細節','把每一句都抄下來','只寫自己的感想','只抄最後一句'],e:'摘要要抓重點，刪掉不重要和重複的地方。'},
+{s:'zh',u:'複句・關聯詞',q:'「＿＿明天下大雨，比賽＿＿會照常舉行。」\n空格填哪一組最通順？',o:['即使……也……','因為……所以……','只要……就……','不但……而且……'],e:'「即使……也……」表示就算發生某情況，結果也不改變。'},
+{s:'zh',u:'第六課・非連續文本',q:'下列哪一個是「非連續文本」？',o:['公車時刻表','童話故事','一篇日記','一首童詩'],e:'表格、圖表、地圖、時刻表這類不是一段段文章的，叫非連續文本。'},
+{s:'zh',u:'第三課・同義詞',q:'「攀岩高手很『謹慎』地踩穩每一步。」\n「謹慎」的意思和哪個詞最接近？',o:['小心','隨便','緊張','快速'],e:'「謹慎」就是小心、仔細，不馬虎。'},
+
+/* ---------- 數學 ---------- */
+{s:'ma',u:'第一單元・多位小數',q:'0.375 的「7」在哪一位？',o:['百分位','十分位','千分位','個位'],e:'0.375 = 0.3（十分位）＋0.07（百分位）＋0.005（千分位）。'},
+{s:'ma',u:'第一單元・多位小數',q:'下列哪一個數最大？',o:['0.6','0.59','0.5999','0.098'],e:'先比十分位：0.6 的十分位是 6，比其他都大。'},
+{s:'ma',u:'第一單元・小數加減',q:'2.35 ＋ 1.785 ＝ ？',o:['4.135','3.135','4.12','4.235'],e:'小數點對齊：2.350 ＋ 1.785 ＝ 4.135。'},
+{s:'ma',u:'第一單元・小數加減',q:'5 － 2.46 ＝ ？',o:['2.54','3.54','2.64','3.46'],e:'5.00 － 2.46 ＝ 2.54。'},
+{s:'ma',u:'第一單元・取概數',q:'3.1416 用四捨五入法取到百分位是多少？',o:['3.14','3.15','3.1','3.142'],e:'看千分位是 1，比 5 小，捨去，得到 3.14。'},
+{s:'ma',u:'第二單元・因數',q:'18 有幾個因數？',o:['6 個','4 個','5 個','8 個'],e:'18 的因數：1、2、3、6、9、18，共 6 個。'},
+{s:'ma',u:'第二單元・最大公因數',q:'24 和 36 的最大公因數是多少？',o:['12','6','4','72'],e:'24 和 36 的公因數有 1、2、3、4、6、12，最大的是 12。'},
+{s:'ma',u:'第三單元・最小公倍數',q:'6 和 8 的最小公倍數是多少？',o:['24','48','12','2'],e:'6 的倍數：6、12、18、24…；8 的倍數：8、16、24…，最小的共同倍數是 24。'},
+{s:'ma',u:'第三單元・倍數判別',q:'下列哪一個數同時是 2 的倍數，也是 5 的倍數？',o:['70','55','82','105'],e:'個位數是 0 的數，同時是 2 和 5 的倍數。'},
+{s:'ma',u:'第三單元・公倍數應用',q:'A 公車每 12 分鐘一班，B 公車每 18 分鐘一班。早上 8:00 同時發車，下一次同時發車是幾點？',o:['8:36','8:30','9:00','8:06'],e:'12 和 18 的最小公倍數是 36，所以 36 分鐘後，8:36 再同時發車。'},
+{s:'ma',u:'第四單元・約分',q:'把 18/24 約成最簡分數是多少？',o:['3/4','9/12','2/3','6/8'],e:'18 和 24 同除以最大公因數 6，得到 3/4。'},
+{s:'ma',u:'第四單元・通分比大小',q:'下列哪一個分數最大？',o:['2/3','3/5','5/8','7/12'],e:'通分成分母 120：2/3=80/120、3/5=72/120、5/8=75/120、7/12=70/120，2/3 最大。'},
+{s:'ma',u:'第六單元・異分母加法',q:'1/2 ＋ 1/3 ＝ ？',o:['5/6','2/5','2/6','1/6'],e:'通分：3/6 ＋ 2/6 ＝ 5/6。分母不能直接相加喔！'},
+{s:'ma',u:'第六單元・異分母減法',q:'3/4 － 1/6 ＝ ？',o:['7/12','1/2','2/10','5/12'],e:'通分成分母 12：9/12 － 2/12 ＝ 7/12。'},
+{s:'ma',u:'第五單元・三角形內角和',q:'一個三角形有兩個角是 50° 和 70°，第三個角是幾度？',o:['60°','70°','80°','120°'],e:'三角形內角和 180°：180 － 50 － 70 ＝ 60°。'},
+{s:'ma',u:'第五單元・多邊形內角和',q:'六邊形的內角和是幾度？',o:['720°','540°','360°','1080°'],e:'六邊形可以分成 4 個三角形：180° × 4 ＝ 720°。'},
+{s:'ma',u:'第五單元・三角形三邊',q:'下列哪一組長度的三根吸管，可以圍成三角形？',o:['3、4、5 公分','2、3、6 公分','1、2、3 公分','4、4、9 公分'],e:'任意兩邊的和要大於第三邊：3＋4＞5 可以；2＋3、1＋2、4＋4 都沒有大於第三邊。'},
+{s:'ma',u:'第七單元・線對稱',q:'正方形有幾條對稱軸？',o:['4 條','2 條','1 條','8 條'],e:'兩條對角線，加上兩條連接對邊中點的線，共 4 條。'},
+{s:'ma',u:'第八單元・分配律',q:'25 × 37 ＋ 25 × 63 ＝ ？',o:['2500','2400','2525','250'],e:'用分配律：25 ×（37＋63）＝ 25 × 100 ＝ 2500。'},
+{s:'ma',u:'第八單元・平均',q:'小華四次考試是 80、92、88 和另一次，四次平均是 88 分。另一次考幾分？',o:['92','88','90','96'],e:'總分 88 × 4 ＝ 352，352 － 80 － 92 － 88 ＝ 92。'},
+{s:'ma',u:'第九單元・三角形面積',q:'底 8 公分、高 5 公分的三角形，面積是多少？',o:['20 平方公分','40 平方公分','13 平方公分','26 平方公分'],e:'三角形面積 ＝ 底 × 高 ÷ 2 ＝ 8 × 5 ÷ 2 ＝ 20。'},
+{s:'ma',u:'第九單元・梯形面積',q:'上底 4 公分、下底 6 公分、高 5 公分的梯形，面積是多少？',o:['25 平方公分','50 平方公分','20 平方公分','30 平方公分'],e:'梯形面積 ＝（上底＋下底）× 高 ÷ 2 ＝（4＋6）× 5 ÷ 2 ＝ 25。'},
+{s:'ma',u:'第十單元・柱體',q:'三角柱一共有幾個面？',o:['5 個','6 個','4 個','9 個'],e:'2 個三角形底面 ＋ 3 個長方形側面 ＝ 5 個面。'},
+{s:'ma',u:'第十單元・錐體',q:'四角錐有幾個頂點？',o:['5 個','4 個','6 個','8 個'],e:'底面 4 個頂點 ＋ 最上面 1 個頂點 ＝ 5 個。'},
+
+/* ---------- 社會 ---------- */
+{s:'so',u:'第一單元・地理位置',q:'臺灣位在哪一個大陸的東南方？',o:['歐亞大陸','非洲大陸','澳洲大陸','北美洲大陸'],e:'臺灣在歐亞大陸東南方、太平洋西側。'},
+{s:'so',u:'第一單元・地理位置',q:'臺灣東邊是哪一個大洋？',o:['太平洋','大西洋','印度洋','北冰洋'],e:'臺灣東邊面對太平洋，是世界上最大的海洋。'},
+{s:'so',u:'第一單元・地理位置',q:'隔開臺灣和中國大陸的海峽是？',o:['臺灣海峽','巴士海峽','麻六甲海峽','白令海峽'],e:'臺灣海峽在臺灣西邊；南邊的巴士海峽隔開臺灣和菲律賓。'},
+{s:'so',u:'第一單元・地理位置',q:'臺灣南方隔著巴士海峽，和哪一個國家相望？',o:['菲律賓','日本','韓國','越南'],e:'臺灣南邊是巴士海峽，對面是菲律賓；北邊和東北邊是日本。'},
+{s:'so',u:'第二單元・地形',q:'臺灣島主要是哪兩個板塊互相推擠形成的？',o:['歐亞板塊和菲律賓海板塊','太平洋板塊和北美板塊','非洲板塊和印度板塊','南極板塊和澳洲板塊'],e:'菲律賓海板塊和歐亞板塊推擠，把臺灣抬升出海面，到現在還在推擠，所以地震多。'},
+{s:'so',u:'第二單元・地形',q:'臺灣的地形中，大約三分之二是什麼？',o:['山地和丘陵','平原','盆地','臺地'],e:'臺灣多山，山地和丘陵約占三分之二，平原多在西部。'},
+{s:'so',u:'第二單元・地形',q:'臺灣最長的山脈是？',o:['中央山脈','雪山山脈','玉山山脈','阿里山山脈'],e:'中央山脈從北到南縱貫臺灣，被稱為臺灣的「屋脊」。'},
+{s:'so',u:'第二單元・地形',q:'臺灣面積最大的平原是？',o:['嘉南平原','屏東平原','宜蘭平原','花東縱谷平原'],e:'嘉南平原是臺灣最大的平原，也是重要的稻米產地。'},
+{s:'so',u:'第二單元・河川',q:'臺灣的河川大多「短而急」，主要原因是什麼？',o:['山脈高、離海近，地勢陡','雨量太少','河川都很寬','臺灣是平地'],e:'高山離海岸很近，河水從高處很快流進海裡，所以短又急。'},
+{s:'so',u:'第二單元・氣候',q:'冬天吹東北季風時，臺灣哪裡比較容易下雨？',o:['北部和東北部','南部','西南部','澎湖'],e:'東北季風從海上帶來水氣，先碰到北部和東北部的山（迎風面），所以基隆、宜蘭冬天多雨。'},
+{s:'so',u:'第二單元・氣候',q:'臺灣夏天到秋天最常見、最需要防範的氣候災害是？',o:['颱風','暴風雪','沙塵暴','乾旱寒流'],e:'颱風多在夏秋季侵襲臺灣，帶來強風豪雨。'},
+{s:'so',u:'第二單元・氣候',q:'北回歸線以南的臺灣地區，屬於哪一種氣候？',o:['熱帶季風氣候','副熱帶季風氣候','溫帶氣候','寒帶氣候'],e:'北回歸線以南是熱帶季風氣候，以北是副熱帶季風氣候。'},
+{s:'so',u:'第三單元・史前文化',q:'臺灣目前已知最早的史前文化「長濱文化」，主要使用哪一種器具？',o:['打製石器','鐵器','陶罐','青銅器'],e:'長濱文化屬於舊石器時代，人們用敲打出來的打製石器。'},
+{s:'so',u:'第三單元・史前文化',q:'哪一個史前文化的人已經會「煉鐵」？',o:['十三行文化','長濱文化','大坌坑文化','卑南文化'],e:'新北八里的十三行文化屬於金屬器時代，有煉鐵的遺跡。'},
+{s:'so',u:'第三單元・史前文化',q:'以「石板棺」和精美玉器聞名的史前文化是？',o:['卑南文化','十三行文化','長濱文化','大坌坑文化'],e:'臺東的卑南文化有大量石板棺和玉器。'},
+{s:'so',u:'第三單元・原住民族',q:'目前政府認定的臺灣原住民族共有幾族？',o:['16 族','9 族','12 族','20 族'],e:'目前政府認定的原住民族共有 16 族。'},
+{s:'so',u:'第三單元・原住民族',q:'住在蘭嶼，以拼板舟和飛魚季聞名的是哪一族？',o:['達悟族','阿美族','泰雅族','排灣族'],e:'達悟族住在蘭嶼，會依照飛魚季安排生活。'},
+{s:'so',u:'第一單元・法律',q:'一個國家位階最高的法律是？',o:['憲法','民法','刑法','交通規則'],e:'憲法是國家的根本大法，其他法律都不能違背憲法。'},
+{s:'so',u:'第一單元・社會規範',q:'下列哪一種規範，違反了會受到國家的處罰？',o:['法律','道德','風俗習慣','宗教規範'],e:'法律由國家制定，有強制力；道德、風俗多半是受到別人的評價。'},
+{s:'so',u:'第四單元・大航海時代',q:'荷蘭人在臺南大員蓋的城堡，就是今天的什麼？',o:['安平古堡（熱蘭遮城）','紅毛城','總統府','億載金城'],e:'1624 年荷蘭人來到大員，建立熱蘭遮城，就是今天的安平古堡。'},
+{s:'so',u:'第四單元・大航海時代',q:'西班牙人在大航海時代占領的是臺灣哪一帶？',o:['北部（基隆、淡水）','南部（臺南、高雄）','東部（花蓮、臺東）','澎湖'],e:'西班牙人在基隆建聖薩爾瓦多城，也在淡水建城，後來被荷蘭人趕走。'},
+{s:'so',u:'第四單元・大航海時代',q:'1662 年把荷蘭人趕出臺灣的是誰？',o:['鄭成功','劉銘傳','沈葆楨','馬偕'],e:'鄭成功率軍攻下熱蘭遮城，荷蘭人離開臺灣。'},
+{s:'so',u:'第四單元・大航海時代',q:'荷蘭時期，臺灣大量出口到日本的重要商品是？',o:['鹿皮','茶葉','樟腦','香蕉'],e:'當時臺灣梅花鹿很多，鹿皮大量賣到日本；茶和樟腦是後來開港通商時期的重要商品。'},
+{s:'so',u:'第四單元・鄭氏時期',q:'鄭氏時期軍隊駐紮屯田，留下了哪一類地名？',o:['新營、左營','大稻埕、艋舺','鹿港、府城','九份、金瓜石'],e:'「營」「鎮」「林圮埔」這類地名，很多來自鄭氏軍隊屯田的營盤。'},
+{s:'so',u:'第四單元・鄭氏時期',q:'鄭氏時期在臺南興建孔廟、推動教育的是誰？',o:['陳永華','劉銘傳','沈葆楨','馬偕'],e:'陳永華建孔廟，臺南孔廟被稱為「全臺首學」。'},
+
+/* ---------- 自然 ---------- */
+{s:'sc',u:'第一單元・動物求生存',q:'老鷹的嘴又彎又尖，最適合做什麼？',o:['撕開獵物的肉','吸食花蜜','過濾水中的食物','啄開堅硬的種子'],e:'動物的嘴型和食物有關：彎鉤狀的嘴適合撕肉。'},
+{s:'sc',u:'第一單元・體溫調節',q:'下列哪一種動物是「恆溫動物」？',o:['狗','青蛙','蛇','蜥蜴'],e:'鳥類和哺乳類是恆溫動物；兩生類、爬蟲類是變溫動物。'},
+{s:'sc',u:'第一單元・體溫調節',q:'冬天時，蛇、青蛙常常怎麼度過寒冷？',o:['躲起來冬眠','脫毛散熱','到海邊曬太陽','長出厚羽毛'],e:'變溫動物的體溫會隨環境下降，所以會躲起來冬眠。'},
+{s:'sc',u:'第一單元・動物遷移',q:'候鳥每年秋天飛到溫暖的地方，主要是為了什麼？',o:['找食物和適合生活的環境','比賽誰飛得快','躲避人類','練習飛行'],e:'遷移可以避開寒冷、找到足夠的食物，提高生存機會。'},
+{s:'sc',u:'第一單元・保護自己',q:'枯葉蝶停下來時，翅膀像一片枯葉，這對牠有什麼好處？',o:['不容易被敵人發現','飛得更快','吸引同伴','讓身體變暖'],e:'外形和環境很像，可以躲避天敵，這是保護自己的方法。'},
+{s:'sc',u:'第一單元・社會行為',q:'螞蟻主要用什麼方法告訴同伴食物在哪裡？',o:['留下氣味（費洛蒙）','唱歌','發光','揮手'],e:'螞蟻會沿路留下氣味，同伴聞著氣味就能找到食物。'},
+{s:'sc',u:'第一單元・社會行為',q:'蜜蜂發現花蜜後，會用什麼方法告訴同伴方向和距離？',o:['跳舞','發出光','改變顏色','留下腳印'],e:'蜜蜂會在蜂巢裡跳圓圈舞或擺尾舞，傳遞食物的方向和距離。'},
+{s:'sc',u:'第一單元・繁殖',q:'下列哪一種動物是「胎生」？',o:['鯨魚','企鵝','海龜','青蛙'],e:'鯨魚是哺乳類，直接生下小鯨魚並餵奶；企鵝、海龜、青蛙都是卵生。'},
+{s:'sc',u:'第二單元・聲音',q:'聲音是怎麼產生的？',o:['物體振動','物體發光','物體變熱','物體變色'],e:'所有聲音都來自物體的振動，例如鼓面、琴弦、聲帶。'},
+{s:'sc',u:'第二單元・樂器',q:'吉他的弦越短、越細、越緊，彈出來的聲音會怎樣？',o:['音調越高','音調越低','音量越大','音色變成鋼琴'],e:'弦越短、越細、越緊，振動越快，音調越高。'},
+{s:'sc',u:'第二單元・音量',q:'測量音量大小的單位是什麼？',o:['分貝','公克','公升','度'],e:'音量用「分貝（dB）」表示，數字越大越吵。'},
+{s:'sc',u:'第二單元・音量',q:'敲鼓時越用力，鼓聲會怎樣？',o:['音量越大','音調越高','聲音越短','完全沒聲音'],e:'越用力，鼓面振動幅度越大，音量就越大。'},
+{s:'sc',u:'第二單元・光的折射',q:'把筷子斜斜插進水杯，看起來好像在水面「折斷」了，這是什麼現象？',o:['光的折射','光的反射','聲音的回音','磁力'],e:'光從水進入空氣時會偏折，叫做折射。'},
+{s:'sc',u:'第二單元・放大鏡',q:'放大鏡可以把陽光集中成一個很亮的小點，是因為它的鏡片？',o:['中間厚、邊緣薄','中間薄、邊緣厚','完全平的','是黑色的'],e:'放大鏡是凸透鏡，中間厚、邊緣薄，可以聚光。'},
+{s:'sc',u:'第二單元・色光',q:'陽光通過三稜鏡後分成好多種顏色，這表示什麼？',o:['陽光是由不同的色光組成的','三稜鏡被塗了顏色','陽光只有白色一種','光被吃掉了'],e:'白色的陽光其實混合了紅、橙、黃、綠、藍、靛、紫等色光。'},
+{s:'sc',u:'第三單元・太陽與四季',q:'在臺灣，一年中白天最長、黑夜最短的是哪一天？',o:['夏至','冬至','春分','秋分'],e:'夏至時正午太陽高度角最大，白天最長；冬至則白天最短。'},
+{s:'sc',u:'第三單元・太陽與四季',q:'和夏天比起來，冬天中午的太陽高度角是？',o:['比較低','比較高','一樣','太陽不會出來'],e:'冬天正午太陽高度角比夏天小，所以影子比較長。'},
+{s:'sc',u:'第三單元・太陽系',q:'太陽系中最大的行星是？',o:['木星','地球','土星','火星'],e:'木星是太陽系最大的行星。'},
+{s:'sc',u:'第三單元・太陽系',q:'離太陽最近的行星是？',o:['水星','金星','地球','火星'],e:'八大行星由近到遠：水、金、地、火、木、土、天王、海王。'},
+{s:'sc',u:'第三單元・太陽系',q:'月球是地球的什麼？',o:['衛星','行星','恆星','彗星'],e:'繞著行星轉的叫衛星；月球繞著地球轉。'},
+{s:'sc',u:'第三單元・星空',q:'「光年」是用來表示什麼的單位？',o:['距離','時間','重量','亮度'],e:'光年是光走一年的距離，用來表示很遠的星星有多遠。'},
+{s:'sc',u:'第三單元・星空',q:'北斗七星可以幫助我們找到哪一顆星，用來辨認北方？',o:['北極星','太陽','金星','月亮'],e:'把北斗七星斗口兩顆星連線，延長約五倍，就能找到北極星。'},
+{s:'sc',u:'第四單元・燃燒',q:'下列哪一個「不是」燃燒的三要素？',o:['二氧化碳','可燃物','助燃物（氧氣）','溫度達到燃點'],e:'燃燒三要素是可燃物、助燃物、達到燃點。二氧化碳不會幫助燃燒，還能滅火。'},
+{s:'sc',u:'第四單元・滅火',q:'炒菜時油鍋起火，應該怎麼做？',o:['關火並蓋上鍋蓋','趕快倒水','用扇子搧','把鍋子拿去外面'],e:'蓋鍋蓋可以隔絕空氣；倒水會讓熱油噴濺，非常危險！'},
+{s:'sc',u:'第四單元・空氣',q:'哪一種氣體會讓澄清石灰水變混濁？',o:['二氧化碳','氧氣','氮氣','水蒸氣'],e:'二氧化碳通入澄清石灰水，會變白色混濁。'},
+{s:'sc',u:'第四單元・空氣',q:'空氣中含量最多的氣體是？',o:['氮氣','氧氣','二氧化碳','氫氣'],e:'空氣中氮氣約占 78%，氧氣約占 21%。'},
+{s:'sc',u:'第四單元・生鏽',q:'鐵生鏽需要什麼條件？',o:['水和氧氣','只要陽光','只要黑暗','只要冷氣'],e:'鐵和水、氧氣接觸才會生鏽；鹽水或酸性水溶液會讓它鏽得更快。'},
+{s:'sc',u:'第四單元・防鏽',q:'下列哪一個方法「不能」防止鐵生鏽？',o:['泡在鹽水裡','塗上油漆','塗一層油','保持乾燥'],e:'鹽水反而會讓鐵更快生鏽。'},
+
+/* ---------- 英語 Dino on the Go! 7 ---------- */
+{s:'en',u:'Starter Unit',q:'"Do you want some noodles?"\n如果不想要，該怎麼回答？',o:["No, I don't.","No, I'm not.","No, it isn't.","No, he doesn't."],e:'用 Do 問，就用 do / don\'t 回答：No, I don\'t. I want a hamburger.'},
+{s:'en',u:'Unit 1 Where Are You From?',q:'"Where are you from?"\n哪一個回答正確？',o:["I'm from Japan.","I go by bus.","I get up at seven.","I watch TV."],e:'問「你從哪裡來」，回答 I\'m from + 國家。'},
+{s:'en',u:'Unit 1 Where Are You From?',q:'"Is she from India?"\n"No, she ____. She\'s from Spain."',o:["isn't","doesn't","aren't","don't"],e:'用 Is 問，就用 is / isn\'t 回答。'},
+{s:'en',u:'Unit 1 Where Are You From?',q:'「英國」的英文是？',o:['the UK','the USA','Spain','India'],e:'the UK 是英國，the USA 是美國。'},
+{s:'en',u:'Unit 1 Where Are You From?',q:'Australia 是哪一個國家？',o:['澳洲','奧地利','西班牙','新加坡'],e:'Australia 是澳洲，有無尾熊和袋鼠。'},
+{s:'en',u:'Unit 1 Where Are You From?',q:'「新加坡」的英文是？',o:['Singapore','Spain','Japan','India'],e:'Singapore 是新加坡。'},
+{s:'en',u:'Unit 2 How Do You Go to School?',q:'I go to school ____ foot.',o:['on','by','in','at'],e:'走路是 on foot，其他交通工具用 by：by bus、by train。'},
+{s:'en',u:'Unit 2 How Do You Go to School?',q:'「搭捷運」的英文是？',o:['by MRT','by taxi','by scooter','by plane'],e:'MRT 是捷運；taxi 計程車、scooter 機車、plane 飛機。'},
+{s:'en',u:'Unit 2 How Do You Go to School?',q:'"Does he go to school by bus?"\n"Yes, he ____."',o:['does','is','do','goes'],e:'用 Does 問，就用 does / doesn\'t 回答。'},
+{s:'en',u:'Unit 2 How Do You Go to School?',q:'She ____ to school by train.',o:['goes','go','going','gos'],e:'主詞是 he / she 時，go 要加 es 變成 goes。'},
+{s:'en',u:'Unit 3 What Do You Do After School?',q:'"What do you do after school?"\n哪一個回答正確？',o:['I play basketball after school.',"I'm from Taiwan.",'I go to school by car.','I get up at 6:30.'],e:'問放學後做什麼，回答一個活動：I play basketball.'},
+{s:'en',u:'Unit 3 What Do You Do After School?',q:'He ____ TV in his free time.',o:['watches','watch','watchs','watching'],e:'he / she 後面的動詞要變化；watch 字尾是 ch，所以加 es：watches。'},
+{s:'en',u:'Unit 3 What Do You Do After School?',q:'「上網」的英文是？',o:['surf the Internet','listen to music','ride a bike','go jogging'],e:'surf the Internet 是上網。'},
+{s:'en',u:'Unit 3 What Do You Do After School?',q:'go jogging 是什麼意思？',o:['去慢跑','去游泳','去購物','去露營'],e:'jog 是慢跑，go jogging 去慢跑。'},
+{s:'en',u:'Unit 4 What Time Do You Get Up?',q:'"What time do you get up?"\n哪一個回答正確？',o:['I get up at 6:45.','I go to school on foot.',"I'm from the USA.",'I play baseball.'],e:'問幾點起床，回答 I get up at + 時間。'},
+{s:'en',u:'Unit 4 What Time Do You Get Up?',q:'6:45 的英文怎麼讀？',o:['six forty-five','six fourteen-five','sixty-four five','forty-five six'],e:'先讀小時再讀分鐘：six forty-five。'},
+{s:'en',u:'Unit 4 What Time Do You Get Up?',q:'take a bath 是什麼意思？',o:['洗澡','吃午餐','寫功課','上床睡覺'],e:'take a bath 洗澡；do my homework 寫功課；go to bed 上床睡覺。'},
+{s:'en',u:'Unit 4 What Time Do You Get Up?',q:'What time does she ____ her homework?',o:['do','does','did','doing'],e:'前面已經有 does，後面的動詞用原形 do。'},
+{s:'en',u:'Unit 4 What Time Do You Get Up?',q:'He ____ his homework at 5:30.',o:['does','do','doing','dos'],e:'he / she 後面的 do 要變成 does。'},
+{s:'en',u:'Unit 4 What Time Do You Get Up?',q:'「上床睡覺」的英文是？',o:['go to bed','go home','get up','have lunch'],e:'go to bed 上床睡覺；get up 起床；go home 回家。'}
+];
+Q.forEach((q,i)=>q.id=i);
+
+/* ============ 基本工具 ============ */
+const $=id=>document.getElementById(id);
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const DV=Object.values(DIRS);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* 聲音 */
+let AC=null,muted=store.get('zm-muted',false);
+function beep(f,d=.12,type='square',v=.06,slide=0){
+  if(muted)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+    o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+const sfx={
+  ok(){beep(660,.1);setTimeout(()=>beep(880,.16),90)},
+  no(){beep(220,.25,'sawtooth',.05,110)},
+  hit(){beep(160,.35,'sawtooth',.07,60)},
+  win(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.07),i*120))},
+  gate(){beep(440,.08,'triangle',.05)},
+  groan(){beep(90,.5,'sawtooth',.03,70)}
+};
+function setMute(m){muted=m;store.set('zm-muted',m);$('mute').textContent=m?'🔇':'🔊'}
+$('mute').onclick=()=>setMute(!muted);
+setMute(muted);
+
+/* ============ 迷宮 ============ */
+const CW=11,CH=11,GW=CW*2+1,GH=CH*2+1,GATES=10;
+function carve(){
+  const g=Array.from({length:GH},()=>Array(GW).fill(1));
+  const seen=new Set(['0,0']),st=[[0,0]];g[1][1]=0;
+  while(st.length){
+    const [cx,cy]=st[st.length-1];
+    const nb=DV.map(([dx,dy])=>[cx+dx,cy+dy,dx,dy]).filter(([x,y])=>x>=0&&y>=0&&x<CW&&y<CH&&!seen.has(x+','+y));
+    if(!nb.length){st.pop();continue}
+    const [nx,ny,dx,dy]=nb[Math.random()*nb.length|0];
+    seen.add(nx+','+ny);g[cy*2+1+dy][cx*2+1+dx]=0;g[ny*2+1][nx*2+1]=0;st.push([nx,ny]);
+  }
+  return g;
+}
+function bfs(g,sx,sy,blocked){
+  const dist=new Map(),prev=new Map(),q=[[sx,sy]];let h=0;dist.set(sx+','+sy,0);
+  while(h<q.length){
+    const [x,y]=q[h++];
+    for(const [dx,dy] of DV){
+      const nx=x+dx,ny=y+dy,k=nx+','+ny;
+      if(!g[ny]||g[ny][nx]!==0||dist.has(k)||(blocked&&blocked(nx,ny)))continue;
+      dist.set(k,dist.get(x+','+y)+1);prev.set(k,[x,y]);q.push([nx,ny]);
+    }
+  }
+  return {dist,prev};
+}
+function pathTo(prev,sx,sy,tx,ty){
+  const p=[[tx,ty]];let k=tx+','+ty;
+  while(k!==sx+','+sy){const pr=prev.get(k);if(!pr)return null;p.unshift(pr);k=pr[0]+','+pr[1]}
+  return p;
+}
+function buildLevel(){
+  for(let tries=0;tries<60;tries++){
+    const g=carve();
+    const {dist,prev}=bfs(g,1,1);
+    let far=null,fd=-1;
+    dist.forEach((d,k)=>{if(d>fd){fd=d;far=k.split(',').map(Number)}});
+    if(fd<70)continue;
+    const path=pathTo(prev,1,1,far[0],far[1]);
+    const gates=[];
+    for(let i=0;i<GATES;i++){
+      const idx=Math.round(7+(path.length-12)*(i+.5)/GATES);
+      gates.push({x:path[idx][0],y:path[idx][1],i,open:false});
+    }
+    return {g,path,exit:far,gates};
+  }
+  return buildLevel();
+}
+
+/* ============ 出題 ============ */
+function pickQuestions(){
+  const seen=store.get('zm-seen',[]);
+  const order=[];
+  ['zh','en','ma','so','sc'].forEach(s=>{
+    const pool=Q.filter(q=>q.s===s);
+    const fresh=shuffle(pool.filter(q=>!seen.includes(q.id)));
+    const old=shuffle(pool.filter(q=>seen.includes(q.id)));
+    order.push(...[...fresh,...old].slice(0,2));
+  });
+  // 打亂順序，盡量避免同一科連續出現
+  let best=null;
+  for(let t=0;t<40;t++){
+    const o=shuffle(order.slice());
+    if(o.every((q,i)=>i===0||q.s!==o[i-1].s)){best=o;break}
+    best=o;
+  }
+  return best;
+}
+
+/* ============ 遊戲狀態 ============ */
+const cv=$('cv'),ctx=cv.getContext('2d');
+let G=null,S=0,DPR=1,mazeImg=null;
+const held=[];let queued=null;
+
+function newGame(){
+  const L=buildLevel();
+  const qs=pickQuestions();
+  L.gates.forEach((gt,i)=>gt.q=qs[i]);
+  G={...L,
+    boy:{x:1,y:1,fx:1,fy:1,t:1,face:'right'},
+    zom:{x:1,y:1,fx:1,fy:1,t:1,face:'right'},
+    hearts:3,gt:0,wake:4000,stun:0,inv:0,shake:0,
+    results:[],state:'play',msg:'殭屍要醒來了，快跑！',msgUntil:3000,
+    zMs:470
+  };
+  renderTrack();renderHearts();prerender();
+}
+
+/* ============ 畫面大小 ============ */
+function resize(){
+  const w=cv.clientWidth;DPR=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(w*DPR);cv.height=Math.round(w*DPR);
+  S=cv.width/GW;
+  prerender();
+}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+/* 迷宮底圖先畫好 */
+function prerender(){
+  if(!G||!S)return;
+  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;
+  const x=c.getContext('2d');
+  x.fillStyle='#0b1510';x.fillRect(0,0,c.width,c.height);
+  for(let y=0;y<GH;y++)for(let i=0;i<GW;i++){
+    const px=i*S,py=y*S;
+    if(G.g[y][i]===0){
+      x.fillStyle=(i+y)%2?'#cdb98a':'#d6c396';
+      x.fillRect(px,py,S+.5,S+.5);
+    }
+  }
+  // 樹籬：深色底 + 亮面 + 影子
+  for(let y=0;y<GH;y++)for(let i=0;i<GW;i++){
+    if(G.g[y][i]!==1)continue;
+    const px=i*S,py=y*S;
+    if(G.g[y+1]&&G.g[y+1][i]===0){x.fillStyle='rgba(40,30,10,.28)';x.fillRect(px,py+S,S+.5,S*.28)}
+    x.fillStyle='#1d4a2c';x.fillRect(px,py,S+.5,S+.5);
+    x.fillStyle='#2b6a3e';x.fillRect(px,py,S+.5,S*.62);
+    x.fillStyle='#3d8a52';
+    x.beginPath();x.arc(px+S*.3,py+S*.28,S*.2,0,7);x.arc(px+S*.72,py+S*.34,S*.17,0,7);x.fill();
+  }
+  // 起點
+  x.fillStyle='rgba(255,255,255,.35)';x.font=`900 ${S*.55}px "Noto Sans TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  mazeImg=c;
+}
+
+/* ============ 輸入 ============ */
+const keyMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
+addEventListener('keydown',e=>{
+  if(!$('qOv').hidden){
+    const n=parseInt(e.key);if(n>=1&&n<=4){const b=$('qOpts').children[n-1];if(b&&!b.disabled)b.click()}
+    if((e.key==='Enter'||e.key===' ')&&!$('qGo').hidden){e.preventDefault();$('qGo').click()}
+    return;
+  }
+  const d=keyMap[e.key];if(!d)return;
+  e.preventDefault();
+  if(!held.includes(d)){held.push(d);queued=d}
+});
+addEventListener('keyup',e=>{const d=keyMap[e.key];if(!d)return;const i=held.indexOf(d);if(i>=0)held.splice(i,1)});
+addEventListener('blur',()=>{held.length=0});
+document.querySelectorAll('#pad button').forEach(b=>{
+  const d=b.dataset.d;
+  const down=e=>{e.preventDefault();b.classList.add('on');if(!held.includes(d))held.push(d);queued=d;try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const up=()=>{b.classList.remove('on');const i=held.indexOf(d);if(i>=0)held.splice(i,1)};
+  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+// 在迷宮上滑動：持續往那個方向走，放開就停
+let sw=null,swDir=null;
+cv.addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{
+  if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(Math.hypot(dx,dy)<18)return;
+  const d=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  if(d!==swDir){if(swDir){const i=held.indexOf(swDir);if(i>=0)held.splice(i,1)}swDir=d;held.push(d);queued=d}
+  sw={x:e.clientX,y:e.clientY};
+});
+const swEnd=()=>{if(swDir){const i=held.indexOf(swDir);if(i>=0)held.splice(i,1)}sw=null;swDir=null};
+cv.addEventListener('pointerup',swEnd);cv.addEventListener('pointercancel',swEnd);
+
+/* ============ 更新 ============ */
+const BOY_MS=150;
+const gateAt=(x,y)=>G.gates.find(g=>g.x===x&&g.y===y);
+const closedGate=(x,y)=>{const g=gateAt(x,y);return g&&!g.open};
+
+function tryStep(d){
+  const b=G.boy,[dx,dy]=DIRS[d],nx=b.x+dx,ny=b.y+dy;
+  b.face=d;
+  if(G.g[ny][nx]!==0)return false;
+  const gt=gateAt(nx,ny);
+  if(gt&&!gt.open){openQuestion(gt);return true}
+  b.fx=b.x;b.fy=b.y;b.x=nx;b.y=ny;b.t=0;
+  return true;
+}
+function say(m,ms=2200){G.msg=m;G.msgUntil=G.gt+ms}
+
+function update(dt){
+  const b=G.boy,z=G.zom;
+  // 小男孩
+  if(b.t<1){b.t=Math.min(1,b.t+dt/BOY_MS);if(b.t>=1&&b.x===G.exit[0]&&b.y===G.exit[1]){win();return}}
+  if(b.t>=1){
+    const d=queued||held[held.length-1];
+    if(d){queued=null;tryStep(d)}
+  }
+  // 殭屍
+  if(G.gt>=G.wake&&!G.zWoke){G.zWoke=true;say('殭屍醒來了！',1600);sfx.groan()}
+  if(z.t<1)z.t=Math.min(1,z.t+dt/G.zMs);
+  if(z.t>=1&&G.gt>=G.wake&&G.gt>=G.stun){
+    const {dist}=bfs(G.g,b.x,b.y,closedGate);
+    let best=null,bd=dist.get(z.x+','+z.y)??1e9;
+    for(const [dx,dy] of DV){const k=(z.x+dx)+','+(z.y+dy);const d=dist.get(k);if(d!==undefined&&d<bd){bd=d;best=[dx,dy]}}
+    if(best){z.fx=z.x;z.fy=z.y;z.x+=best[0];z.y+=best[1];z.t=0;z.face=best[0]>0?'right':best[0]<0?'left':best[1]>0?'down':'up'}
+  }
+  // 抓到了嗎
+  const bp=pos(b),zp=pos(z);
+  if(G.gt>=G.wake&&G.gt>=G.inv&&Math.hypot(bp[0]-zp[0],bp[1]-zp[1])<.62)caught();
+}
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function pos(o){const t=ease(o.t);return [o.fx+(o.x-o.fx)*t,o.fy+(o.y-o.fy)*t]}
+
+function placeZombieBehind(n){
+  // 沿著從起點到小男孩的路線，把殭屍放在小男孩後方 n 格
+  const b=G.boy,{prev}=bfs(G.g,1,1);
+  const p=pathTo(prev,1,1,b.x,b.y)||[[1,1]];
+  const t=p[Math.max(0,p.length-1-n)];
+  Object.assign(G.zom,{x:t[0],y:t[1],fx:t[0],fy:t[1],t:1});
+}
+function caught(){
+  G.hearts--;renderHearts();sfx.hit();G.shake=G.gt+400;
+  if(G.hearts<=0){lose();return}
+  placeZombieBehind(14);
+  G.stun=G.gt+2200;G.inv=G.gt+2600;
+  say(`被抓到了！還剩 ${G.hearts} 顆心，快跑！`,2400);
+}
+
+/* ============ 題目 ============ */
+let curGate=null;
+function openQuestion(gt){
+  curGate=gt;G.state='question';held.length=0;queued=null;
+  document.querySelectorAll('#pad button').forEach(b=>b.classList.remove('on'));
+  sfx.gate();
+  const q=gt.q,s=SUB[q.s];
+  $('qChip').textContent=s.n;$('qChip').style.background=s.c;
+  $('qUnit').textContent=`第 ${gt.i+1} 道考驗・${q.u}`;
+  $('qText').textContent=q.q;
+  const opts=shuffle(q.o.map((t,i)=>({t,ok:i===0})));
+  const box=$('qOpts');box.innerHTML='';
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';
+    const k=document.createElement('b');k.textContent=i+1;
+    const sp=document.createElement('span');sp.textContent=o.t;
+    b.append(k,sp);b.onclick=()=>answer(o,b,opts);box.appendChild(b);
+  });
+  $('qFb').hidden=true;$('qGo').hidden=true;
+  renderTrack();
+  $('qOv').hidden=false;
+  box.firstChild.focus({preventScroll:true});
+}
+function answer(o,btn,opts){
+  const q=curGate.q,box=$('qOpts');
+  [...box.children].forEach((b,i)=>{b.disabled=true;if(opts[i].ok)b.classList.add('right')});
+  if(!o.ok)btn.classList.add('wrong');
+  const fb=$('qFb');fb.hidden=false;fb.className='fb '+(o.ok?'ok':'no');
+  fb.innerHTML='';
+  const st=document.createElement('strong');
+  st.textContent=o.ok?'答對了！殭屍嚇呆 3 秒！':'答錯了，殭屍追上來了！';
+  const ex=document.createElement('span');ex.textContent=(o.ok?'':`正確答案：${q.o[0]}。`)+q.e;
+  fb.append(st,ex);
+  G.results.push({q,ok:o.ok,pick:o.t});
+  o.ok?sfx.ok():sfx.no();
+  const seen=store.get('zm-seen',[]).filter(id=>id!==q.id);seen.push(q.id);store.set('zm-seen',seen.slice(-60));
+  $('qGo').hidden=false;$('qGo').focus({preventScroll:true});
+  $('qGo').onclick=()=>closeQuestion(o.ok);
+}
+function closeQuestion(ok){
+  $('qOv').hidden=true;
+  curGate.open=true;curGate.ok=ok;
+  G.zMs=Math.max(320,470-G.gates.filter(g=>g.open).length*15);
+  if(ok){
+    G.stun=G.gt+3000;say('殭屍嚇呆了，快衝！',2000);
+  }else{
+    if(G.gt<G.wake)G.wake=G.gt;
+    G.zWoke=true;
+    const b=G.boy,z=G.zom;
+    const {prev,dist}=bfs(G.g,b.x,b.y,closedGate);
+    const d=dist.get(z.x+','+z.y);
+    if(d!==undefined&&d>4){
+      const p=pathTo(prev,b.x,b.y,z.x,z.y);
+      const t=p[Math.max(3,d-6)];
+      Object.assign(z,{x:t[0],y:t[1],fx:t[0],fy:t[1],t:1});
+    }
+    G.stun=G.gt+600;G.inv=Math.max(G.inv,G.gt+700);
+    say('殭屍靠近了，快跑！',1800);sfx.groan();
+  }
+  G.state='play';renderTrack();
+  if(G.gates.every(g=>g.open))say('所有考驗都通過了，衝向出口！',2600);
+}
+
+/* ============ 狀態列 ============ */
+function renderHearts(){$('hearts').innerHTML=[0,1,2].map(i=>`<i class="${G&&i<G.hearts?'':'off'}">♥</i>`).join('')}
+function renderTrack(){
+  $('track').innerHTML=G.gates.map(gt=>{
+    const s=SUB[gt.q.s];
+    const cls=gt.open?(gt.ok?'ok':'no'):(curGate===gt&&G.state==='question'?'now':'');
+    return `<span class="${cls}" style="color:${s.c};border-color:${s.c}" title="${s.n}">${gt.open?(gt.ok?'✓':'✗'):s.k}</span>`;
+  }).join('');
+}
+
+/* ============ 畫圖 ============ */
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#0b1510';ctx.fillRect(0,0,cv.width,cv.height);
+  if(!G||!mazeImg)return;
+  let ox=0,oy=0;
+  if(G.gt<G.shake){ox=(Math.random()-.5)*S*.4;oy=(Math.random()-.5)*S*.4}
+  ctx.setTransform(1,0,0,1,ox,oy);
+  ctx.drawImage(mazeImg,0,0);
+  const T=G.gt/1000;
+  // 出口
+  const [ex,ey]=G.exit,allOpen=G.gates.every(g=>g.open);
+  ctx.fillStyle=`rgba(255,226,120,${.25+.15*Math.sin(T*4)})`;
+  ctx.beginPath();ctx.arc((ex+.5)*S,(ey+.5)*S,S*.95,0,7);ctx.fill();
+  ctx.fillStyle='#6b3f1d';rr((ex+.14)*S,(ey+.06)*S,S*.72,S*.9,S*.3);ctx.fill();
+  ctx.fillStyle=allOpen?'#ffe27a':'#f3b94a';rr((ex+.24)*S,(ey+.18)*S,S*.52,S*.78,S*.24);ctx.fill();
+  label('出口',(ex+.5)*S,(ey-.35)*S,'#fff3b0',S*.5);
+  // 關卡
+  G.gates.forEach(gt=>{
+    const s=SUB[gt.q.s],cx=(gt.x+.5)*S,cy=(gt.y+.5)*S;
+    if(gt.open){
+      ctx.fillStyle=gt.ok?'rgba(60,207,122,.45)':'rgba(220,80,70,.35)';
+      ctx.beginPath();ctx.arc(cx,cy,S*.18,0,7);ctx.fill();return;
+    }
+    ctx.fillStyle=s.c;ctx.globalAlpha=.3+.2*Math.sin(T*3+gt.i);
+    ctx.beginPath();ctx.arc(cx,cy,S*.72,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle='rgba(0,0,0,.3)';rr(cx-S*.42,cy-S*.36,S*.84,S*.84,S*.2);ctx.fill();
+    ctx.fillStyle=s.c;rr(cx-S*.42,cy-S*.44,S*.84,S*.84,S*.2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.25)';rr(cx-S*.36,cy-S*.4,S*.72,S*.28,S*.14);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`900 ${S*.56}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(s.k,cx,cy-S*.02);
+  });
+  // 角色
+  const bp=pos(G.boy),zp=pos(G.zom);
+  drawZombie(zp[0],zp[1],G.zom.face,T);
+  drawBoy(bp[0],bp[1],G.boy.face,T,G.boy.t<1);
+  // 夜色：以小男孩為中心的光
+  const lx=(bp[0]+.5)*S,ly=(bp[1]+.5)*S;
+  const gr=ctx.createRadialGradient(lx,ly,S*3,lx,ly,S*16);
+  gr.addColorStop(0,'rgba(5,12,9,0)');gr.addColorStop(1,'rgba(5,12,9,.55)');
+  ctx.fillStyle=gr;ctx.fillRect(-S,-S,cv.width+2*S,cv.height+2*S);
+  // 訊息
+  if(G.gt<G.msgUntil&&G.msg){
+    ctx.setTransform(1,0,0,1,0,0);
+    const fs=Math.max(14*DPR,S*.75);
+    ctx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;
+    const w=ctx.measureText(G.msg).width+fs*1.4;
+    ctx.fillStyle='rgba(10,18,14,.85)';rr((cv.width-w)/2,fs*.6,w,fs*1.8,fs*.9);ctx.fill();
+    ctx.fillStyle='#fff3b0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(G.msg,cv.width/2,fs*1.5);
+  }
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function label(t,x,y,c,fs){ctx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=fs*.25;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)}
+
+function drawBoy(x,y,face,T,moving){
+  const cx=(x+.5)*S,cy=(y+.5)*S,s=S*1.08,bob=moving?Math.sin(T*22)*s*.04:0;
+  const dir=face==='left'?-1:1,blink=G.gt<G.inv&&Math.floor(T*10)%2;
+  if(blink)ctx.globalAlpha=.4;
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(cx,cy+s*.42,s*.32,s*.1,0,0,7);ctx.fill();
+  // 腳
+  const step=moving?Math.sin(T*22)*s*.08:0;
+  ctx.fillStyle='#2a3550';rr(cx-s*.2,cy+s*.18+step,s*.15,s*.22,s*.06);ctx.fill();rr(cx+s*.05,cy+s*.18-step,s*.15,s*.22,s*.06);ctx.fill();
+  // 身體（藍色上衣）
+  ctx.fillStyle='#2f7fe0';rr(cx-s*.26,cy-s*.08+bob,s*.52,s*.34,s*.14);ctx.fill();
+  ctx.fillStyle='#5aa0f0';rr(cx-s*.2,cy-s*.06+bob,s*.18,s*.12,s*.05);ctx.fill();
+  // 頭
+  ctx.fillStyle='#f6c9a0';ctx.beginPath();ctx.arc(cx,cy-s*.26+bob,s*.26,0,7);ctx.fill();
+  // 帽子（紅色棒球帽，帽沿朝面向的方向）
+  ctx.fillStyle='#e8503f';ctx.beginPath();ctx.arc(cx,cy-s*.32+bob,s*.27,Math.PI,0);ctx.fill();
+  if(face==='up'){ctx.fillRect(cx-s*.27,cy-s*.34+bob,s*.54,s*.08)}
+  else if(face==='down'){ctx.fillStyle='#c73a2c';ctx.beginPath();ctx.ellipse(cx,cy-s*.32+bob,s*.3,s*.08,0,0,7);ctx.fill()}
+  else{ctx.fillStyle='#c73a2c';ctx.beginPath();ctx.ellipse(cx+dir*s*.25,cy-s*.32+bob,s*.18,s*.06,0,0,7);ctx.fill()}
+  // 臉
+  if(face!=='up'){
+    const ex=face==='down'?0:dir*s*.08;
+    ctx.fillStyle='#1d1d1d';
+    ctx.beginPath();ctx.arc(cx-s*.09+ex,cy-s*.22+bob,s*.035,0,7);ctx.arc(cx+s*.09+ex,cy-s*.22+bob,s*.035,0,7);ctx.fill();
+    ctx.strokeStyle='#1d1d1d';ctx.lineWidth=s*.03;ctx.beginPath();ctx.arc(cx+ex,cy-s*.15+bob,s*.06,.2,Math.PI-.2);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+function drawZombie(x,y,face,T){
+  const cx=(x+.5)*S,cy=(y+.5)*S,s=S*1.12;
+  const asleep=G.gt<G.wake,stun=!asleep&&G.gt<G.stun;
+  const sway=asleep?0:Math.sin(T*6)*s*.05,dir=face==='left'?-1:1;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,cy+s*.42,s*.34,s*.1,0,0,7);ctx.fill();
+  // 腳
+  ctx.fillStyle='#3b3248';rr(cx-s*.2,cy+s*.18,s*.15,s*.22,s*.05);ctx.fill();rr(cx+s*.05,cy+s*.18,s*.15,s*.22,s*.05);ctx.fill();
+  // 破衣服
+  ctx.fillStyle='#6e5a8a';ctx.beginPath();
+  ctx.moveTo(cx-s*.27,cy-s*.08);ctx.lineTo(cx+s*.27,cy-s*.08);ctx.lineTo(cx+s*.27,cy+s*.22);
+  ctx.lineTo(cx+s*.14,cy+s*.16);ctx.lineTo(cx+s*.03,cy+s*.24);ctx.lineTo(cx-s*.1,cy+s*.15);ctx.lineTo(cx-s*.27,cy+s*.22);ctx.closePath();ctx.fill();
+  // 往前伸的手
+  ctx.strokeStyle='#8fc47a';ctx.lineWidth=s*.11;ctx.lineCap='round';
+  const ax=face==='up'||face==='down'?0:dir*s*.42,ay=face==='up'?-s*.25:face==='down'?s*.1:0;
+  ctx.beginPath();ctx.moveTo(cx-s*.16,cy-s*.02);ctx.lineTo(cx-s*.16+ax+(ax?0:-s*.12),cy-s*.04+ay+sway);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+s*.16,cy-s*.02);ctx.lineTo(cx+s*.16+ax+(ax?0:s*.12),cy+s*.02+ay-sway);ctx.stroke();
+  // 頭
+  ctx.fillStyle='#8fc47a';ctx.beginPath();ctx.arc(cx,cy-s*.27+sway*.5,s*.27,0,7);ctx.fill();
+  ctx.fillStyle='#6fa85c';ctx.beginPath();ctx.arc(cx+s*.1,cy-s*.36+sway*.5,s*.07,0,7);ctx.fill();
+  // 頭髮
+  ctx.strokeStyle='#2c3a26';ctx.lineWidth=s*.04;ctx.beginPath();
+  ctx.moveTo(cx-s*.12,cy-s*.52);ctx.lineTo(cx-s*.06,cy-s*.44);ctx.moveTo(cx+s*.02,cy-s*.55);ctx.lineTo(cx+s*.03,cy-s*.46);ctx.stroke();
+  // 臉
+  const ex=face==='left'?-s*.06:face==='right'?s*.06:0,hy=cy-s*.25+sway*.5;
+  if(asleep){
+    ctx.strokeStyle='#1d2a1a';ctx.lineWidth=s*.035;ctx.beginPath();
+    ctx.moveTo(cx-s*.14+ex,hy);ctx.lineTo(cx-s*.04+ex,hy);ctx.moveTo(cx+s*.04+ex,hy);ctx.lineTo(cx+s*.14+ex,hy);ctx.stroke();
+    label('Zzz',cx+s*.35,cy-s*.6-Math.sin(T*3)*s*.06,'#cfe8ff',s*.32);
+  }else if(face!=='up'){
+    ctx.fillStyle='#fff8d0';ctx.beginPath();ctx.arc(cx-s*.09+ex,hy,s*.075,0,7);ctx.arc(cx+s*.09+ex,hy,s*.075,0,7);ctx.fill();
+    ctx.fillStyle='#c8262a';ctx.beginPath();ctx.arc(cx-s*.09+ex,hy,s*.035,0,7);ctx.arc(cx+s*.09+ex,hy,s*.035,0,7);ctx.fill();
+    ctx.fillStyle='#2b1b1b';rr(cx-s*.09+ex,cy-s*.15+sway*.5,s*.18,s*.06,s*.03);ctx.fill();
+    ctx.fillStyle='#fff8d0';ctx.fillRect(cx-s*.05+ex,cy-s*.15+sway*.5,s*.03,s*.03);ctx.fillRect(cx+s*.02+ex,cy-s*.15+sway*.5,s*.03,s*.03);
+  }
+  if(stun){
+    for(let i=0;i<3;i++){
+      const a=T*5+i*2.09;label('★',cx+Math.cos(a)*s*.32,cy-s*.58+Math.sin(a)*s*.08,'#ffe27a',s*.24);
+    }
+  }
+}
+
+/* ============ 開始 / 結束 ============ */
+function bestText(){
+  const b=store.get('zm-best',null);
+  return b?`最佳紀錄：${fmt(b.time)}、答對 ${b.correct} 題`:'還沒有逃出去的紀錄，第一個挑戰者就是你！';
+}
+$('subjectChips').innerHTML=Object.values(SUB).map(s=>`<span class="chip" style="background:${s.c}">${s.n}</span>`).join('');
+$('bestLine').textContent=bestText();
+$('startBtn').onclick=()=>{
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  $('startOv').hidden=true;newGame();
+};
+
+function win(){
+  G.state='end';sfx.win();
+  const correct=G.results.filter(r=>r.ok).length;
+  const b=store.get('zm-best',null);
+  let rec=false;
+  if(!b||correct>b.correct||(correct===b.correct&&G.gt<b.time)){store.set('zm-best',{time:G.gt,correct});rec=true}
+  showEnd(true,rec);
+}
+function lose(){G.state='end';setTimeout(()=>showEnd(false,false),500)}
+
+function showEnd(won,rec){
+  const res=G.results,correct=res.filter(r=>r.ok).length;
+  const by={};Object.keys(SUB).forEach(k=>by[k]={ok:0,n:0});
+  res.forEach(r=>{by[r.q.s].n++;if(r.ok)by[r.q.s].ok++});
+  const wrong=res.filter(r=>!r.ok);
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('endCard').innerHTML=`
+    <h2>${won?'🎉 成功逃出迷宮！':'😵 被殭屍抓住了…'}</h2>
+    <p>${won?(rec?'刷新了你的最佳紀錄！':'殭屍只能在後面乾瞪眼。'):'別灰心，看看哪裡答錯，再挑戰一次！'}</p>
+    <div class="stats">
+      <div><b>${fmt(G.gt)}</b><span>花的時間</span></div>
+      <div><b>${correct}/${res.length}</b><span>答對題數</span></div>
+      <div><b style="color:#d9473b">${'♥'.repeat(Math.max(0,G.hearts))||'0'}</b><span>剩下的心</span></div>
+    </div>
+    <div class="rows">${Object.entries(SUB).map(([k,s])=>{const v=by[k];return `<div class="srow"><b style="width:3em;color:${s.c}">${s.n}</b><div class="bar2"><i style="width:${v.n?v.ok/v.n*100:0}%;background:${s.c}"></i></div><span>${v.ok}/${v.n}</span></div>`}).join('')}</div>
+    ${wrong.length?`<h3>複習答錯的題目</h3>${wrong.map(r=>`<div class="rev"><div class="q">【${SUB[r.q.s].n}】${esc(r.q.q).replace(/\n/g,' ')}</div><div>你選：${esc(r.pick)}</div><div class="a">正確：${esc(r.q.o[0])}</div><div class="e">${esc(r.q.e)}</div></div>`).join('')}`:(res.length?'<h3>全部答對，太強了！</h3>':'')}
+    <button class="go" id="againBtn">再挑戰一次</button>
+    <button class="go alt" id="homeBtn">回到開始畫面</button>`;
+  $('endOv').hidden=false;
+  $('againBtn').onclick=()=>{$('endOv').hidden=true;newGame()};
+  $('homeBtn').onclick=()=>{$('endOv').hidden=true;$('bestLine').textContent=bestText();$('startOv').hidden=false};
+}
+
+/* ============ 主迴圈 ============ */
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(50,t-last);last=t;
+  if(G&&G.state==='play'){G.gt+=dt;update(dt);$('clock').textContent=fmt(G.gt)}
+  draw();
+  requestAnimationFrame(loop);
+}
+renderHearts();
+// 開始畫面後面先放一個迷宮當背景
+G=null;
+(function preview(){newGame();G.state='idle';G.wake=1e12;G.msg='';})();
+requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>
