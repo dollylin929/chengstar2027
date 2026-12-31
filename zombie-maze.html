@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>殭屍迷宮大逃亡</title>
-<meta name="claude:search" content="一款在夜晚迷宮裡躲殭屍的闖關遊戲。玩家操控小男孩往出口跑，沿路要通過國語、英語、數學、社會、自然的問答關卡，答對殭屍會暈倒，答錯殭屍會追得更近。有方向鍵和觸控按鈕，結束後可以複習答錯的題目。類似小精靈式的迷宮追逐加上學科問答。">
+<meta name="claude:search" content="一款在夜晚迷宮裡躲殭屍的闖關遊戲，分五年級和六年級兩套題庫。玩家操控小男孩往出口跑，沿路要通過國語、英語、數學、社會、自然的問答關卡，答對殭屍會暈倒，答錯殭屍會追得更近。有方向鍵和觸控按鈕，結束後可以複習答錯的題目。類似小精靈式的迷宮追逐加上學科問答。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -72,13 +72,19 @@ canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;background:#0a1
 .rev .a{color:#1f6b3e;font-weight:700}
 .rev .e{color:#4b5a50}
 .card h3{margin:16px 0 4px;font-size:18px}
+.gtag{display:inline-block;vertical-align:3px;font-size:13px;font-weight:900;background:var(--moon);color:#1d2a22;border-radius:999px;padding:2px 9px;letter-spacing:0}
+.grades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.grades button{background:#fff;border:3px solid #d9d0b8;border-radius:16px;padding:12px 8px;text-align:center;min-height:72px}
+.grades button b{display:block;font-size:22px;font-weight:900;line-height:1.2}
+.grades button span{display:block;font-size:12px;color:#5d6b61;margin-top:2px}
+.grades button[aria-checked=true]{border-color:#1f6b3e;background:#dff3e6;box-shadow:0 3px 0 #1f6b3e}
 @media (max-width:380px){.pad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px)}.qtext{font-size:18px}.opt{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div id="app">
   <div class="bar">
-    <h1>殭屍迷宮大逃亡</h1>
+    <h1>殭屍迷宮大逃亡 <span class="gtag" id="gradeTag">五年級</span></h1>
     <span class="hearts" id="hearts"></span>
     <span class="clock" id="clock">0:00</span>
     <button class="mute" id="mute" aria-label="聲音開關">🔊</button>
@@ -98,6 +104,10 @@ canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;background:#0a1
   <div class="card">
     <h2>殭屍迷宮大逃亡</h2>
     <p>天黑了，你在森林迷宮裡迷了路，後面還有一隻殭屍在追！沿路有 10 道知識考驗擋住去路，答完才能過關，最後找到出口逃出去。</p>
+    <div class="grades" id="gradePick" role="radiogroup" aria-label="選擇年級">
+      <button id="g5" data-g="5" role="radio"><b>五年級</b><span>康軒五上・英語 Dino 7</span></button>
+      <button id="g6" data-g="6" role="radio"><b>六年級</b><span>康軒六上・英語 Dino 9</span></button>
+    </div>
     <div class="subjects" id="subjectChips"></div>
     <ul class="rules">
       <li>答題時殭屍會停下來，慢慢想沒關係。</li>
@@ -126,7 +136,7 @@ canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;background:#0a1
 
 <script>
 {
-/* ============ 題庫（依康軒五上 國語／數學／社會／自然、翰林 Dino on the Go! 7 單元重點自編） ============ */
+/* ============ 五年級題庫（依康軒五上 國語／數學／社會／自然、翰林 Dino on the Go! 7 單元重點自編） ============ */
 /* 每題 o[0] 是正確答案，出題時會打亂順序 */
 const SUB={
   zh:{n:'國語',c:'#e8503f',k:'國'},
@@ -135,7 +145,7 @@ const SUB={
   so:{n:'社會',c:'#a35ad8',k:'社'},
   sc:{n:'自然',c:'#24a85e',k:'自'}
 };
-const Q=[
+const Q5=[
 /* ---------- 國語 ---------- */
 {s:'zh',u:'學習地圖一・譬喻',q:'「天上的白雲像一團團棉花糖。」\n這句話用了什麼修辭？',o:['譬喻','摹寫','排比','設問'],e:'用「像」把白雲比成棉花糖，是譬喻。'},
 {s:'zh',u:'學習地圖二・摹寫',q:'「溪水嘩啦嘩啦地流，冰涼的水花打在腳上。」\n這句話主要用了哪兩種摹寫？',o:['聽覺和觸覺','視覺和嗅覺','味覺和視覺','嗅覺和味覺'],e:'「嘩啦嘩啦」是聽到的聲音（聽覺），「冰涼」是皮膚的感覺（觸覺）。'},
@@ -261,7 +271,141 @@ const Q=[
 {s:'en',u:'Unit 4 What Time Do You Get Up?',q:'He ____ his homework at 5:30.',o:['does','do','doing','dos'],e:'he / she 後面的 do 要變成 does。'},
 {s:'en',u:'Unit 4 What Time Do You Get Up?',q:'「上床睡覺」的英文是？',o:['go to bed','go home','get up','have lunch'],e:'go to bed 上床睡覺；get up 起床；go home 回家。'}
 ];
-Q.forEach((q,i)=>q.id=i);
+
+/* ============ 六年級題庫（依康軒六上 國語／數學／社會／自然、翰林 Dino on the Go! 9 單元重點自編） ============ */
+const Q6=[
+/* ---------- 國語 ---------- */
+{s:'zh',u:'第二課・朱子治家格言',q:'「一粥一飯，當思來處不易。」\n這句話提醒我們什麼？',o:['珍惜食物，想到得來不容易','吃飯要吃得很快','早餐一定要喝粥','煮飯要用好的米'],e:'每一碗粥、每一口飯都得來不易，要懂得珍惜。'},
+{s:'zh',u:'第二課・朱子治家格言',q:'「宜未雨而綢繆，毋臨渴而掘井。」\n意思最接近哪一個？',o:['事情發生前就要先做好準備','下雨天不要出門','口渴時要趕快挖井','天晴時要記得帶傘'],e:'下雨前先修好門窗，不要等到口渴才挖井，比喻事先準備。'},
+{s:'zh',u:'學習地圖一・格言與諺語',q:'下列哪一句是「諺語」？',o:['一分耕耘，一分收穫','今天的天氣很好','我最喜歡吃蘋果','明天要考數學'],e:'諺語是流傳很久、簡短又含有道理的話。'},
+{s:'zh',u:'第三課・舉例與反例',q:'作者主張「堅持才能成功」，下列哪一個是「反例」？',o:['有人做事半途而廢，最後什麼也沒完成','有人每天練琴，終於得到冠軍','有人練跑三年，跑進全國決賽','有人寫了好多次草稿，作品終於得獎'],e:'反例是從相反的情況來證明論點：不堅持就失敗，反過來說明堅持的重要。'},
+{s:'zh',u:'第四課・童詩',q:'「月亮是一顆剛出爐的蛋黃酥。」\n這句詩用了什麼修辭？',o:['譬喻','設問','排比','誇飾'],e:'把月亮說成蛋黃酥，是譬喻（暗喻）。'},
+{s:'zh',u:'第五課・順敘與倒敘',q:'什麼是「倒敘法」？',o:['先寫結果或後來的事，再回頭寫經過','完全照時間先後寫','只寫對話，不寫事件','把文章倒過來念'],e:'倒敘先交代結局或後來的情形，再回頭說明事情怎麼發生的。'},
+{s:'zh',u:'第六課・說明文',q:'「說明文」最主要的目的是什麼？',o:['把事物或道理介紹清楚，讓讀者了解','說服讀者接受作者的看法','講一個有曲折情節的故事','抒發作者強烈的感情'],e:'說明文常用列舉、比較、因果等方法，把事物介紹清楚。'},
+{s:'zh',u:'學習地圖二・五言律詩',q:'「五言律詩」有幾句？每句幾個字？',o:['八句，每句五個字','四句，每句五個字','八句，每句七個字','四句，每句七個字'],e:'律詩八句，五言就是每句五個字；絕句才是四句。'},
+{s:'zh',u:'學習地圖二・過渡句',q:'文章中的「過渡句」有什麼作用？',o:['連接上下段，讓文章順暢','當作文章的題目','列出參考資料','寫在最後當結語'],e:'過渡句像一座橋，承接上一段、帶出下一段。'},
+{s:'zh',u:'第七課・複句',q:'「＿＿你肯天天練習，＿＿一定會進步。」\n空格填哪一組最通順？',o:['只要……就……','雖然……但是……','寧可……也不……','即使……也……'],e:'「只要……就……」表示有了前面的條件，就會有後面的結果。'},
+{s:'zh',u:'第八課・狐假虎威',q:'成語「狐假虎威」比喻什麼？',o:['倚仗別人的勢力欺壓別人','狐狸和老虎是好朋友','假裝很害怕','比喻人很勇敢'],e:'狐狸借老虎的威風嚇走百獸，比喻仗著別人的勢力作威作福。'},
+{s:'zh',u:'第九課・空城計',q:'「空城計」故事中，大開城門、在城上彈琴退敵的是誰？',o:['諸葛亮','曹操','劉備','關羽'],e:'諸葛亮故意大開城門，讓司馬懿懷疑有埋伏而退兵。'},
+{s:'zh',u:'學習地圖三・事實與觀點',q:'下列哪一句是個人「觀點」？',o:['珍珠奶茶是世界上最好喝的飲料。','珍珠是用樹薯粉做成的。','這杯飲料的容量是 700 毫升。','這家店早上十點開門。'],e:'「最好喝」是個人感受；其他三句都可以查證，是事實。'},
+{s:'zh',u:'學習地圖三・寓言',q:'寓言最大的特色是什麼？',o:['用簡短的故事說明一個道理','一定要有真實的人物','只寫自然風景','內容一定很長'],e:'寓言常用動物或簡單人物的故事，帶出寓意。'},
+{s:'zh',u:'學習地圖四・小說',q:'小說的三要素是哪三個？',o:['人物、情節、環境','標題、作者、日期','譬喻、排比、設問','開頭、中間、結尾'],e:'小說由人物、情節、環境（背景）組成。'},
+{s:'zh',u:'學習地圖四・設問',q:'「為什麼要節約用水？因為臺灣的水資源有限。」\n這句話用了什麼修辭？',o:['設問','譬喻','轉化','排比'],e:'先提出問題再自己回答，是設問中的「提問」。'},
+{s:'zh',u:'學習地圖四・設問',q:'「這麼簡單的題目，難道你不會嗎？」\n這是設問中的哪一種？',o:['激問','提問','譬喻','摹寫'],e:'激問是答案在問題的反面：意思是「你一定會」。'},
+{s:'zh',u:'形近字',q:'「他做事認真，一絲不＿。」\n空格是哪個字？',o:['苟','狗','夠','構'],e:'「一絲不苟」形容做事非常仔細、一點也不馬虎。'},
+{s:'zh',u:'多音字',q:'「他『量』了『量』這袋米的重『量』。」\n三個「量」依序怎麼讀？',o:['ㄌㄧㄤˊ、ㄌㄧㄤˊ、ㄌㄧㄤˋ','ㄌㄧㄤˋ、ㄌㄧㄤˋ、ㄌㄧㄤˊ','都讀ㄌㄧㄤˊ','都讀ㄌㄧㄤˋ'],e:'當動詞「測量」讀ㄌㄧㄤˊ；「重量、數量」讀ㄌㄧㄤˋ。'},
+
+/* ---------- 數學 ---------- */
+{s:'ma',u:'第一單元・質數與合數',q:'下列哪一個數是質數？',o:['29','21','27','39'],e:'29 只有 1 和 29 兩個因數；21＝3×7、27＝3×9、39＝3×13 都是合數。'},
+{s:'ma',u:'第一單元・質數與合數',q:'1 是質數還是合數？',o:['都不是','質數','合數','兩者都是'],e:'質數剛好有 2 個因數，1 只有 1 個因數，所以既不是質數也不是合數。'},
+{s:'ma',u:'第一單元・質因數分解',q:'60 的質因數分解是？',o:['2×2×3×5','2×3×10','4×3×5','2×2×15'],e:'用短除法：60÷2＝30，30÷2＝15，15÷3＝5，所以 60＝2×2×3×5。10、4、15 都不是質數。'},
+{s:'ma',u:'第一單元・互質',q:'下列哪一組數「互質」？',o:['8 和 15','6 和 9','10 和 25','12 和 18'],e:'互質是指最大公因數只有 1。8 和 15 沒有 1 以外的公因數。'},
+{s:'ma',u:'第一單元・最小公倍數',q:'12＝2×2×3，18＝2×3×3，兩數的最小公倍數是？',o:['36','6','72','216'],e:'取所有質因數的最多次數：2×2×3×3＝36。'},
+{s:'ma',u:'第二單元・分數除法',q:'3/4 ÷ 3/8 ＝ ？',o:['2','9/32','1/2','6'],e:'除以一個分數等於乘以它的倒數：3/4 × 8/3 ＝ 2。'},
+{s:'ma',u:'第二單元・分數除法',q:'2 ÷ 1/3 ＝ ？',o:['6','2/3','1/6','3/2'],e:'2 裡面有幾個 1/3？2 × 3 ＝ 6。'},
+{s:'ma',u:'第四單元・商的大小',q:'12 ÷ 0.8 的商，和 12 比起來？',o:['比 12 大','比 12 小','和 12 一樣','無法判斷'],e:'除數小於 1 時，商會比被除數大。12 ÷ 0.8 ＝ 15。'},
+{s:'ma',u:'第四單元・小數除法',q:'4.8 ÷ 0.6 ＝ ？',o:['8','0.8','80','2.88'],e:'被除數和除數同乘 10：48 ÷ 6 ＝ 8。'},
+{s:'ma',u:'第四單元・小數除法',q:'7 ÷ 0.25 ＝ ？',o:['28','2.8','1.75','0.28'],e:'同乘 100：700 ÷ 25 ＝ 28。'},
+{s:'ma',u:'第四單元・商的概數',q:'10 ÷ 3 的商，用四捨五入法取到小數第一位是？',o:['3.3','3.4','3.33','3.0'],e:'10 ÷ 3 ＝ 3.333…，看小數第二位是 3，捨去，得 3.3。'},
+{s:'ma',u:'第三單元・間隔問題',q:'一條 50 公尺的步道，一邊每隔 5 公尺種一棵樹，兩端都要種，一共種幾棵？',o:['11 棵','10 棵','9 棵','12 棵'],e:'50 ÷ 5 ＝ 10 個間隔，兩端都種，樹比間隔多 1：10 ＋ 1 ＝ 11。'},
+{s:'ma',u:'第五單元・比值',q:'6 : 8 的比值是多少？',o:['3/4','4/3','2','14'],e:'比值 ＝ 前項 ÷ 後項 ＝ 6 ÷ 8 ＝ 3/4。'},
+{s:'ma',u:'第五單元・最簡整數比',q:'1.2 : 0.8 的最簡整數比是？',o:['3 : 2','12 : 8','2 : 3','6 : 4'],e:'先同乘 10 變成 12 : 8，再同除以 4，得到 3 : 2。'},
+{s:'ma',u:'第五單元・比例應用',q:'調果汁時，糖和水的比是 1 : 4。用了 200 毫升的水，要加多少毫升的糖？',o:['50 毫升','800 毫升','40 毫升','25 毫升'],e:'水是糖的 4 倍，200 ÷ 4 ＝ 50。'},
+{s:'ma',u:'第六單元・圓周長',q:'直徑 10 公分的圓，圓周長是多少？（圓周率用 3.14）',o:['31.4 公分','78.5 公分','15.7 公分','62.8 公分'],e:'圓周長 ＝ 直徑 × 圓周率 ＝ 10 × 3.14 ＝ 31.4。'},
+{s:'ma',u:'第六單元・扇形周長',q:'半徑 4 公分、圓心角 90° 的扇形，周長是多少？（圓周率用 3.14）',o:['14.28 公分','6.28 公分','12.56 公分','20.56 公分'],e:'弧長 ＝ 4×2×3.14÷4 ＝ 6.28，再加兩條半徑 8，共 14.28。'},
+{s:'ma',u:'第七單元・圓面積',q:'半徑 3 公分的圓，面積是多少？（圓周率用 3.14）',o:['28.26 平方公分','18.84 平方公分','9.42 平方公分','113.04 平方公分'],e:'圓面積 ＝ 半徑 × 半徑 × 圓周率 ＝ 3 × 3 × 3.14 ＝ 28.26。'},
+{s:'ma',u:'第七單元・扇形面積',q:'半徑 10 公分、圓心角 90° 的扇形，面積是多少？（圓周率用 3.14）',o:['78.5 平方公分','314 平方公分','15.7 平方公分','157 平方公分'],e:'90° 是圓的 1/4：10 × 10 × 3.14 ÷ 4 ＝ 78.5。'},
+{s:'ma',u:'第八單元・速率',q:'汽車 3 小時行駛 180 公里，平均時速是多少？',o:['60 公里','540 公里','90 公里','183 公里'],e:'速率 ＝ 距離 ÷ 時間 ＝ 180 ÷ 3 ＝ 60（公里／小時）。'},
+{s:'ma',u:'第八單元・單位換算',q:'秒速 5 公尺，等於分速多少公尺？',o:['300 公尺','5 公尺','50 公尺','3000 公尺'],e:'1 分鐘 ＝ 60 秒：5 × 60 ＝ 300。'},
+{s:'ma',u:'第八單元・單位換算',q:'時速 72 公里，等於秒速多少公尺？',o:['20 公尺','72 公尺','1.2 公尺','200 公尺'],e:'72 公里 ＝ 72000 公尺，1 小時 ＝ 3600 秒：72000 ÷ 3600 ＝ 20。'},
+{s:'ma',u:'第九單元・比例尺',q:'地圖比例尺是 1 : 1000，圖上 5 公分代表實際多遠？',o:['50 公尺','500 公尺','5 公尺','5000 公尺'],e:'5 × 1000 ＝ 5000 公分 ＝ 50 公尺。'},
+{s:'ma',u:'第九單元・放大圖',q:'把一個長方形的邊長放大成 2 倍，面積會變成原來的幾倍？',o:['4 倍','2 倍','8 倍','不變'],e:'長和寬都變 2 倍，面積 ＝ 2 × 2 ＝ 4 倍。'},
+{s:'ma',u:'第九單元・放大圖與縮圖',q:'把三角形畫成 3 倍的放大圖，對應角的大小會？',o:['不變','變成 3 倍','變成 9 倍','變成 1/3'],e:'放大圖和縮圖的對應角都相等，只有邊長按比例改變。'},
+
+/* ---------- 社會 ---------- */
+{s:'so',u:'第一單元・爭取民主',q:'日治時期成立「臺灣文化協會」，推動新文化與民族運動的重要人物是？',o:['蔣渭水','劉銘傳','沈葆楨','陳永華'],e:'1921 年蔣渭水和林獻堂等人成立臺灣文化協會，啟發民眾的民主意識。'},
+{s:'so',u:'第一單元・爭取民主',q:'臺灣在哪一年解除戒嚴？',o:['1987 年','1949 年','1996 年','2000 年'],e:'臺灣從 1949 年開始戒嚴，到 1987 年才解除。'},
+{s:'so',u:'第一單元・爭取民主',q:'臺灣第一次由人民直接選出總統，是在哪一年？',o:['1996 年','1987 年','1949 年','2008 年'],e:'1996 年舉行第一次總統直選，人民可以直接投票選總統。'},
+{s:'so',u:'第一單元・權利與義務',q:'下列哪一項是憲法規定的人民「義務」？',o:['依法納稅','言論自由','宗教信仰自由','集會結社自由'],e:'納稅、服兵役是義務；言論、宗教、集會結社是人民的自由權利。'},
+{s:'so',u:'第一單元・中央政府',q:'中央政府五院中，負責制定法律的是哪一院？',o:['立法院','行政院','司法院','監察院'],e:'立法院由立法委員組成，負責制定法律、審查預算。'},
+{s:'so',u:'第一單元・中央政府',q:'舉辦國家考試、選拔公務人員的是哪一院？',o:['考試院','立法院','行政院','監察院'],e:'公務人員考試由考試院負責。'},
+{s:'so',u:'第一單元・權利救濟',q:'政府人員違法，讓人民的權益受到損害時，人民可以依法申請什麼？',o:['國家賠償','消費者保護','健保給付','獎學金'],e:'依國家賠償法，人民可以向政府請求賠償。'},
+{s:'so',u:'第一單元・地方政府',q:'縣長、市長是怎麼產生的？',o:['由縣市民直接投票選出','由總統指派','由立法院投票','由老師推薦'],e:'地方自治，縣市長由當地居民直接選舉產生。'},
+{s:'so',u:'第二單元・教育發展',q:'臺灣在 1968 年開始實施幾年國民義務教育？',o:['九年','六年','十二年','三年'],e:'1968 年實施九年國民義務教育；後來在 2014 年實施十二年國民基本教育。'},
+{s:'so',u:'第二單元・性別平等',q:'下列哪一種想法符合「性別平等」？',o:['男生女生都可以選擇自己喜歡的工作','女生不適合當工程師','男生不可以哭','家事只能由媽媽做'],e:'性別平等是不因性別限制一個人的選擇與機會。'},
+{s:'so',u:'第二單元・族群交流',q:'每年春天舉辦的「桐花祭」，主要推廣哪一個族群的文化？',o:['客家','達悟族','閩南','新住民'],e:'客家委員會舉辦客家桐花祭，介紹客家文化與產業。'},
+{s:'so',u:'第二單元・族群交流',q:'「新住民」指的是哪些人？',o:['因婚姻、工作等原因移居到臺灣的人','剛出生的嬰兒','剛搬家的鄰居','來臺灣觀光的旅客'],e:'新住民多因婚姻或工作移居臺灣，為臺灣帶來多元文化。'},
+{s:'so',u:'第三單元・戰後經濟',q:'戰後政府推行「三七五減租」「耕者有其田」，主要目的是什麼？',o:['讓佃農能擁有自己的土地','把農地改成工廠','提高地主的收入','讓農民改去城市工作'],e:'這些土地改革減輕佃農負擔，讓耕種的人擁有土地。'},
+{s:'so',u:'第三單元・戰後經濟',q:'1966 年在高雄設立、吸引外資來臺設廠並出口產品的是？',o:['加工出口區','科學園區','國家公園','農會'],e:'高雄加工出口區是世界早期的加工出口區之一，帶動臺灣出口。'},
+{s:'so',u:'第三單元・公共建設',q:'下列哪一項是 1970 年代的「十大建設」之一？',o:['中山高速公路','臺北 101','臺灣高鐵','臺北捷運'],e:'十大建設包含中山高速公路、桃園國際機場、鐵路電氣化、中鋼等。'},
+{s:'so',u:'第三單元・科技島',q:'臺灣第一個科學園區設在哪裡？',o:['新竹','臺南','臺中','高雄'],e:'1980 年成立新竹科學園區，發展半導體等高科技產業。'},
+{s:'so',u:'第三單元・科技島',q:'產品上標示「MIT」是什麼意思？',o:['臺灣製造（Made in Taiwan）','美國製造','日本製造','手工製作'],e:'MIT 是 Made in Taiwan，代表在臺灣生產製造。'},
+{s:'so',u:'第三單元・工業革命',q:'改良蒸汽機、推動工業革命的是誰？',o:['瓦特','愛迪生','牛頓','法拉第'],e:'瓦特改良蒸汽機，讓工廠和交通進入機械動力的時代。'},
+{s:'so',u:'第四單元・都市化',q:'下列哪一個是都市人口過多常見的問題？',o:['交通擁擠','鄉村人口增加','森林面積增加','空氣變得更乾淨'],e:'都市人口集中，容易出現交通擁擠、房價高、空氣汙染等問題。'},
+{s:'so',u:'第四單元・城鄉發展',q:'鄉村許多年輕人到都市工作，鄉村容易出現什麼問題？',o:['人口老化','交通擁擠','房價大漲','工廠太多'],e:'年輕人外流，留在鄉村的多是長輩和小孩，造成人口老化。'},
+{s:'so',u:'第四單元・生活圈',q:'高鐵通車後，臺北到高雄當天就能來回，這叫做什麼？',o:['一日生活圈','國家公園','區域計畫','加工出口區'],e:'交通進步縮短時間距離，形成一日生活圈。'},
+{s:'so',u:'第四單元・區域畫分',q:'臺灣本島常見的區域畫分，是北部、中部、南部和哪一區？',o:['東部','西部','離島','山區'],e:'臺灣本島常分成北、中、南、東四大區域。'},
+
+/* ---------- 自然 ---------- */
+{s:'sc',u:'第一單元・水循環',q:'推動地球水循環最主要的能量來自哪裡？',o:['太陽','月亮','地心','風車'],e:'太陽的熱讓水蒸發成水蒸氣，才有雲、雨，水循環才會不停進行。'},
+{s:'sc',u:'第一單元・雲和霧',q:'雲和霧是怎麼形成的？',o:['空氣中的水蒸氣遇冷凝結成小水滴','海水直接飛上天空','煙囪冒出來的煙','冰塊融化變成的'],e:'水蒸氣上升或遇冷，凝結成很多小水滴，在高空是雲、靠近地面是霧。'},
+{s:'sc',u:'第一單元・霜和露',q:'寒冷的清晨，葉子上白白的「霜」是什麼？',o:['水蒸氣遇冷直接變成的小冰晶','下雨後結冰的雨滴','從天上掉下的雪','葉子分泌的物質'],e:'氣溫在 0°C 以下時，水蒸氣直接變成小冰晶附著在物體上，就是霜。'},
+{s:'sc',u:'第一單元・天氣圖',q:'地面天氣圖上，「高氣壓」附近的天氣通常是？',o:['晴朗穩定','狂風暴雨','一直下雪','颱風來襲'],e:'高氣壓空氣往下沉，不容易成雲，天氣多晴朗；低氣壓附近較容易下雨。'},
+{s:'sc',u:'第一單元・鋒面',q:'冷鋒通過之後，氣溫通常會怎樣？',o:['下降','上升','不變','先降再一直升高'],e:'冷氣團推進，冷鋒過境後天氣轉涼，氣溫下降。'},
+{s:'sc',u:'第一單元・鋒面',q:'臺灣五、六月的梅雨，主要和哪一種鋒面有關？',o:['滯留鋒','冷鋒','暖鋒','颱風'],e:'冷暖氣團勢力差不多，鋒面停留不動，造成連續下雨的梅雨。'},
+{s:'sc',u:'第一單元・颱風',q:'在衛星雲圖上，颱風通常是什麼樣子？',o:['漩渦狀的雲，中心有颱風眼','一條細長的白線','一片完全沒有雲的地方','許多小方塊排成一列'],e:'颱風是旋轉的低氣壓，雲圖上呈漩渦狀，中心常有颱風眼。'},
+{s:'sc',u:'第一單元・天氣與氣候',q:'下列哪一句是在描述「氣候」？',o:['基隆冬天常常溼冷多雨','今天下午有雷陣雨','明天早上會起霧','現在外面在颳大風'],e:'氣候是一個地方長時間的天氣特徵；其他三句是短時間的天氣。'},
+{s:'sc',u:'第一單元・氣候變遷',q:'造成全球暖化最主要的溫室氣體是？',o:['二氧化碳','氧氣','氮氣','氦氣'],e:'燃燒煤、石油會排放大量二氧化碳，讓地球保留更多熱。'},
+{s:'sc',u:'第一單元・減碳',q:'下列哪一種做法可以減少碳足跡？',o:['多搭大眾運輸、少開車','冷氣溫度開到最低','常常買一次性用品','電器不用時也不拔插頭'],e:'少開車就少燒汽油，排放的二氧化碳也比較少。'},
+{s:'sc',u:'第二單元・溶解',q:'把 10 公克的糖完全溶解在 100 公克的水中，糖水有多重？',o:['110 公克','100 公克','90 公克','10 公克'],e:'溶解前後總重量不變：10 ＋ 100 ＝ 110 公克。糖沒有消失，只是散在水裡。'},
+{s:'sc',u:'第二單元・分離',q:'鹽田「曬鹽」是用什麼方法把鹽和水分開？',o:['蒸發','過濾','磁鐵吸','冷凍'],e:'太陽把海水中的水分蒸發掉，鹽就留下來了。'},
+{s:'sc',u:'第二單元・導電',q:'下列哪一種水溶液可以導電？',o:['食鹽水','糖水','酒精水溶液','蒸餾水'],e:'食鹽水可以讓發光二極體發亮；糖水、酒精水溶液和蒸餾水幾乎不導電。'},
+{s:'sc',u:'第二單元・酸鹼',q:'把醋（酸性）滴在藍色石蕊試紙上，試紙會變成什麼顏色？',o:['紅色','綠色','藍色不變','黃色'],e:'酸性讓藍色石蕊試紙變紅；鹼性讓紅色石蕊試紙變藍。'},
+{s:'sc',u:'第二單元・酸鹼',q:'下列哪一種是「鹼性」水溶液？',o:['小蘇打水','醋','檸檬汁','汽水'],e:'小蘇打水是鹼性；醋、檸檬汁、汽水都是酸性。'},
+{s:'sc',u:'第二單元・酸鹼中和',q:'酸性和鹼性的水溶液混合後，酸鹼性會怎樣？',o:['趨近中性','變得更酸','變得更鹼','變成固體'],e:'酸和鹼混合會互相抵消，越來越接近中性。'},
+{s:'sc',u:'第三單元・動物運動',q:'人能彎曲手肘，是靠什麼把兩根骨頭連接起來，讓它可以活動？',o:['關節','指甲','頭髮','皮膚'],e:'肌肉收縮拉動骨骼，骨頭和骨頭之間靠關節活動。'},
+{s:'sc',u:'第三單元・呼吸',q:'人吸氣時，空氣進入身體的順序是？',o:['鼻→氣管→支氣管→肺','鼻→肺→氣管→支氣管','嘴→胃→肺→氣管','鼻→支氣管→肺→氣管'],e:'空氣由鼻子進入，經過氣管、支氣管，最後到肺部交換氣體。'},
+{s:'sc',u:'第三單元・呼吸',q:'魚在水中用什麼器官呼吸？',o:['鰓','肺','皮膚上的鱗片','鰭'],e:'魚用鰓吸取溶在水中的氧氣。'},
+{s:'sc',u:'第三單元・動物給人類的靈感',q:'蝙蝠用回音找路和找食物，給了人類哪一種發明的靈感？',o:['聲納','電燈','冰箱','電話'],e:'聲納利用聲波的回音偵測物體位置，靈感來自蝙蝠的回聲定位。'},
+{s:'sc',u:'第四單元・指北針',q:'指北針會固定指向南北方向，主要原因是？',o:['地球本身有磁場','指針比較重','風把它吹過去','太陽的吸引'],e:'指北針的指針是小磁鐵，受地球磁場（地磁）影響而指向南北。'},
+{s:'sc',u:'第四單元・磁極',q:'兩塊磁鐵的 N 極互相靠近時，會怎樣？',o:['互相排斥','互相吸引','沒有反應','變成 S 極'],e:'同極相斥、異極相吸。'},
+{s:'sc',u:'第四單元・電磁鐵',q:'下列哪一種方法可以讓電磁鐵的磁力變強？',o:['增加線圈的圈數','把線圈拆掉一半','改用塑膠棒當鐵心','把電池拿掉'],e:'增加線圈圈數，或串聯更多電池增加電流，都能讓磁力變強。'},
+{s:'sc',u:'第四單元・電磁鐵',q:'把電磁鐵的電池正負極反過來接，會發生什麼事？',o:['N 極和 S 極互換','磁力消失','磁力變成兩倍','電磁鐵會發光'],e:'電流方向改變，電磁鐵的磁極也會跟著改變。'},
+{s:'sc',u:'第四單元・電磁鐵',q:'電磁鐵和一般磁鐵最大的不同是？',o:['電磁鐵通電時才有磁性','電磁鐵永遠有磁性','一般磁鐵要插電','電磁鐵只能吸塑膠'],e:'電磁鐵通電才有磁性、斷電就消失，可以控制，所以常用在起重機、電鈴等。'},
+{s:'sc',u:'第四單元・磁能生電',q:'發現「磁能生電」的科學家是誰？',o:['法拉第','牛頓','愛迪生','伽利略'],e:'法拉第發現移動磁鐵可以讓線圈產生電流，這是發電機的原理。'},
+
+/* ---------- 英語 Dino on the Go! 9 ---------- */
+{s:'en',u:'Starter Unit',q:'"What did you do yesterday?"\n"We ____ a movie at home."',o:['watched','watch','watches','watching'],e:'yesterday 是過去的時間，動詞用過去式：watch → watched。'},
+{s:'en',u:'Starter Unit・序數',q:'「第三」的英文是？',o:['third','three','thirth','threeth'],e:'first、second、third 是特別的序數，要記熟。'},
+{s:'en',u:'Starter Unit・序數',q:'「第十二」的英文是？',o:['twelfth','twelve','twelveth','twentieth'],e:'twelve 變序數時，ve 改成 f 再加 th：twelfth。'},
+{s:'en',u:'Unit 1 Where Did You Go Last Weekend?',q:'"Where did you go last weekend?"\n哪一個回答正確？',o:['I went to the night market.','I go to the night market.','It\'s in April.','I\'d like a cup of tea.'],e:'問上週末去哪裡，要用過去式 went 回答。'},
+{s:'en',u:'Unit 1 Where Did You Go Last Weekend?',q:'「遊樂園」的英文是？',o:['amusement park','department store','riverside park','night market'],e:'department store 百貨公司、riverside park 河濱公園、night market 夜市。'},
+{s:'en',u:'Unit 1 Where Did You Go Last Weekend?',q:'go 的過去式是？',o:['went','goed','gone','going'],e:'go 是不規則動詞，過去式是 went。'},
+{s:'en',u:'Unit 1 Where Did You Go Last Weekend?',q:'"What did you do?"\n"I ____ a kite."',o:['flew','fly','flied','flys'],e:'fly（放風箏）的過去式是 flew。'},
+{s:'en',u:'Unit 1 Where Did You Go Last Weekend?',q:'I ____ snacks at the night market last night.',o:['ate','eat','eated','eats'],e:'eat 的過去式是 ate。'},
+{s:'en',u:'Unit 1 Where Did You Go Last Weekend?',q:'「看了一場電影」的英文是？',o:['saw a movie','see a movie','seed a movie','sawed a movie'],e:'see 的過去式是 saw。'},
+{s:'en',u:'Unit 2 What Did He Do Yesterday?',q:'"What did Gary do yesterday?"\n"He ____ yesterday."',o:['swam','swim','swimed','swims'],e:'swim 的過去式是 swam。'},
+{s:'en',u:'Unit 2 What Did He Do Yesterday?',q:'「寫了一封信」的英文是？',o:['wrote a letter','writed a letter','write a letter','drew a letter'],e:'write 的過去式是 wrote；drew 是 draw（畫）的過去式。'},
+{s:'en',u:'Unit 2 What Did He Do Yesterday?',q:'got a haircut 是什麼意思？',o:['去剪了頭髮','吃了午餐','去野餐','唱了歌'],e:'haircut 是理髮，got a haircut 就是去剪頭髮了。'},
+{s:'en',u:'Unit 2 What Did He Do Yesterday?',q:'run 的過去式是？',o:['ran','runned','runs','run'],e:'run 的過去式是 ran。'},
+{s:'en',u:'Unit 3 What Would You Like?',q:'"What would you like?"\n哪一個回答正確？',o:["I'd like a bowl of beef noodles.","I'm from Japan.",'I went to the park.',"It's in May."],e:'問想要什麼，回答 I\'d like + 食物。'},
+{s:'en',u:'Unit 3 What Would You Like?',q:'「一杯牛奶」的英文是？',o:['a glass of milk','a plate of milk','a pair of milk','a piece of milk'],e:'玻璃杯裝的飲料用 a glass of；盤子裝的用 a plate of。'},
+{s:'en',u:'Unit 3 What Would You Like?',q:'「一盤炒飯」的英文是？',o:['a plate of fried rice','a glass of fried rice','a cup of fried rice','a box of fried rice'],e:'盤子裝的食物用 a plate of。'},
+{s:'en',u:'Unit 3 What Would You Like?',q:'We\'d like two ____ of juice.',o:['glasses','glass','glasss','glassies'],e:'兩杯以上要用複數，glass 字尾是 s，所以加 es：glasses。'},
+{s:'en',u:'Unit 4 When Is Your Birthday?',q:'"When is your birthday?"\n哪一個回答正確？',o:['My birthday is in April.','I went shopping.',"I'd like a box of cookies.",'I\'m twelve.'],e:'問生日在什麼時候，回答 My birthday is in + 月份。'},
+{s:'en',u:'Unit 4 When Is Your Birthday?',q:'「八月」的英文是？',o:['August','April','October','January'],e:'April 四月、October 十月、January 一月。'},
+{s:'en',u:'Unit 4 When Is Your Birthday?',q:'My birthday is ____ May.',o:['in','on','at','of'],e:'月份前面用 in：in May。'},
+{s:'en',u:'Unit 4 When Is Your Birthday?',q:'「二月」的英文拼法哪一個正確？',o:['February','Febuary','Februray','Februry'],e:'February，中間有一個不發音的 r，很容易拼錯。'}
+];
+
+/* 年級設定 */
+const BANK={
+  5:{n:'五年級',src:'康軒五上・英語 Dino on the Go! 7',Q:Q5},
+  6:{n:'六年級',src:'康軒六上・英語 Dino on the Go! 9',Q:Q6}
+};
+Q5.forEach((q,i)=>q.id=i);Q6.forEach((q,i)=>q.id=i);
+const gradeKey=k=>`${k}-${grade}`;
+let grade=5,Q=Q5;
 
 /* ============ 基本工具 ============ */
 const $=id=>document.getElementById(id);
@@ -346,7 +490,7 @@ function buildLevel(){
 
 /* ============ 出題 ============ */
 function pickQuestions(){
-  const seen=store.get('zm-seen',[]);
+  const seen=store.get(gradeKey('zm-seen'),[]);
   const order=[];
   ['zh','en','ma','so','sc'].forEach(s=>{
     const pool=Q.filter(q=>q.s===s);
@@ -544,7 +688,7 @@ function answer(o,btn,opts){
   fb.append(st,ex);
   G.results.push({q,ok:o.ok,pick:o.t});
   o.ok?sfx.ok():sfx.no();
-  const seen=store.get('zm-seen',[]).filter(id=>id!==q.id);seen.push(q.id);store.set('zm-seen',seen.slice(-60));
+  const seen=store.get(gradeKey('zm-seen'),[]).filter(id=>id!==q.id);seen.push(q.id);store.set(gradeKey('zm-seen'),seen.slice(-60));
   $('qGo').hidden=false;$('qGo').focus({preventScroll:true});
   $('qGo').onclick=()=>closeQuestion(o.ok);
 }
@@ -706,11 +850,24 @@ function drawZombie(x,y,face,T){
 
 /* ============ 開始 / 結束 ============ */
 function bestText(){
-  const b=store.get('zm-best',null);
+  const b=store.get(gradeKey('zm-best'),null);
   return b?`最佳紀錄：${fmt(b.time)}、答對 ${b.correct} 題`:'還沒有逃出去的紀錄，第一個挑戰者就是你！';
 }
 $('subjectChips').innerHTML=Object.values(SUB).map(s=>`<span class="chip" style="background:${s.c}">${s.n}</span>`).join('');
-$('bestLine').textContent=bestText();
+function setGrade(g){
+  grade=BANK[g]?+g:5;Q=BANK[grade].Q;
+  store.set('zm-grade',grade);
+  document.querySelectorAll('#gradePick button').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.g===grade)));
+  $('gradeTag').textContent=BANK[grade].n;
+  $('bestLine').textContent=`${BANK[grade].n}　${bestText()}`;
+  const h='#g'+grade;if(location.hash!==h)try{history.replaceState(null,'',h)}catch(e){}
+}
+document.querySelectorAll('#gradePick button').forEach(b=>b.onclick=()=>setGrade(b.dataset.g));
+/* 舊版紀錄算在五年級 */
+try{['zm-seen','zm-best'].forEach(k=>{const v=localStorage.getItem(k);if(v!==null&&localStorage.getItem(k+'-5')===null)localStorage.setItem(k+'-5',v)})}catch(e){}
+const fromHash=()=>{const m=location.hash.match(/^#g([56])$/);return m?+m[1]:null};
+setGrade(fromHash()||store.get('zm-grade',5));
+addEventListener('hashchange',()=>{const g=fromHash();if(g&&g!==grade&&!$('startOv').hidden)setGrade(g)});
 $('startBtn').onclick=()=>{
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   $('startOv').hidden=true;newGame();
@@ -719,9 +876,9 @@ $('startBtn').onclick=()=>{
 function win(){
   G.state='end';sfx.win();
   const correct=G.results.filter(r=>r.ok).length;
-  const b=store.get('zm-best',null);
+  const b=store.get(gradeKey('zm-best'),null);
   let rec=false;
-  if(!b||correct>b.correct||(correct===b.correct&&G.gt<b.time)){store.set('zm-best',{time:G.gt,correct});rec=true}
+  if(!b||correct>b.correct||(correct===b.correct&&G.gt<b.time)){store.set(gradeKey('zm-best'),{time:G.gt,correct});rec=true}
   showEnd(true,rec);
 }
 function lose(){G.state='end';setTimeout(()=>showEnd(false,false),500)}
@@ -734,7 +891,7 @@ function showEnd(won,rec){
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   $('endCard').innerHTML=`
     <h2>${won?'🎉 成功逃出迷宮！':'😵 被殭屍抓住了…'}</h2>
-    <p>${won?(rec?'刷新了你的最佳紀錄！':'殭屍只能在後面乾瞪眼。'):'別灰心，看看哪裡答錯，再挑戰一次！'}</p>
+    <p>${BANK[grade].n}・${won?(rec?'刷新了你的最佳紀錄！':'殭屍只能在後面乾瞪眼。'):'別灰心，看看哪裡答錯，再挑戰一次！'}</p>
     <div class="stats">
       <div><b>${fmt(G.gt)}</b><span>花的時間</span></div>
       <div><b>${correct}/${res.length}</b><span>答對題數</span></div>
@@ -743,10 +900,10 @@ function showEnd(won,rec){
     <div class="rows">${Object.entries(SUB).map(([k,s])=>{const v=by[k];return `<div class="srow"><b style="width:3em;color:${s.c}">${s.n}</b><div class="bar2"><i style="width:${v.n?v.ok/v.n*100:0}%;background:${s.c}"></i></div><span>${v.ok}/${v.n}</span></div>`}).join('')}</div>
     ${wrong.length?`<h3>複習答錯的題目</h3>${wrong.map(r=>`<div class="rev"><div class="q">【${SUB[r.q.s].n}】${esc(r.q.q).replace(/\n/g,' ')}</div><div>你選：${esc(r.pick)}</div><div class="a">正確：${esc(r.q.o[0])}</div><div class="e">${esc(r.q.e)}</div></div>`).join('')}`:(res.length?'<h3>全部答對，太強了！</h3>':'')}
     <button class="go" id="againBtn">再挑戰一次</button>
-    <button class="go alt" id="homeBtn">回到開始畫面</button>`;
+    <button class="go alt" id="homeBtn">回到開始畫面（可換年級）</button>`;
   $('endOv').hidden=false;
   $('againBtn').onclick=()=>{$('endOv').hidden=true;newGame()};
-  $('homeBtn').onclick=()=>{$('endOv').hidden=true;$('bestLine').textContent=bestText();$('startOv').hidden=false};
+  $('homeBtn').onclick=()=>{$('endOv').hidden=true;setGrade(grade);$('startOv').hidden=false};
 }
 
 /* ============ 主迴圈 ============ */
