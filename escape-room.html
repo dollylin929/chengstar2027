@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="一到六年級的校園密室逃脫：找線索、解開門鎖，找出消失的校長。">
+<title>消失的校長</title>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:light;--ink:#2b1a3a;--deep:#3d2354;--hot:#d9482b;--soft:#ece2f3;--sun:#ffd65c}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Huninn,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;min-height:48px;border:0;border-radius:14px;cursor:pointer;background:var(--soft);padding:8px 16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[role=button]:focus-visible{outline:4px solid #1c7ed6;outline-offset:2px}
+.wrap{max-width:760px;margin:auto}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+#hud{background:var(--deep);color:#fff;padding-block:6px}
+#hud .wrap{display:flex;align-items:center;gap:14px}
+#mute{margin-left:auto;background:#ffffff22;color:#fff;min-height:44px;padding:0 14px}
+#scene{display:block;width:100%;height:min(57.5vw,42vh);min-height:200px;background:var(--deep)}
+#scene [data-h]{cursor:pointer}
+#scene [data-h]:hover{filter:brightness(1.08)}
+#panel{padding-block:14px 32px}
+h1{font-size:clamp(36px,9vw,52px);line-height:1.05;margin:4px 0 10px;color:var(--hot)}
+h2{font-size:25px;line-height:1.25;margin:2px 0 6px}
+p{margin:6px 0}
+.go{background:var(--hot);color:#fff;font-size:19px;padding:8px 22px;box-shadow:0 4px 0 #96290f}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.spots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.spots button{text-align:left;padding:8px 12px}
+.spots .done{background:#d5efdf}
+.spots .door{grid-column:1/-1;background:var(--deep);color:#fff;text-align:center;font-size:19px}
+.note{background:#fff3c4;border-radius:14px;padding:10px 16px;margin-top:12px}
+.note ul{margin:4px 0;padding-left:1.2em}
+.msg{border-radius:12px;padding:8px 14px;margin-top:12px;background:#ffe0d6;font-size:18px}
+.msg.ok{background:#d5efdf}.msg.tip{background:#fff3c4}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.opts button{font-size:20px;border:3px solid transparent}
+.opts button[aria-pressed=true]{border-color:var(--hot);background:#fff}
+.list{display:grid;gap:8px;margin:12px 0}
+.list button{text-align:left;font-size:18px;border:3px solid transparent;display:flex;gap:12px;align-items:center}
+.list button[aria-pressed=true]{border-color:var(--hot);background:#fff}
+.no{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--hot);display:grid;place-items:center}
+.wheels{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.wheels div{display:grid;gap:4px;width:68px;text-align:center}
+.wheels button{padding:0;font-size:18px}
+.wheels output{font-size:38px;line-height:1.5;background:var(--deep);color:var(--sun);border-radius:12px}
+.big{font-size:26px;text-align:center;margin:10px 0}
+.fig{display:block;width:min(260px,70vw);margin:8px auto}
+.fr{display:inline-flex;flex-direction:column;text-align:center;line-height:1.1;vertical-align:middle}
+.fr span:first-child{border-bottom:2px solid;padding:0 6px}
+.map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:420px;margin:8px auto}
+.map button{padding:0;min-height:0;aspect-ratio:1;border-radius:8px;font-size:14px}
+.map .gate{background:var(--deep);color:#fff}
+.map button[aria-pressed=true]{background:var(--hot);color:#fff}
+.lv{display:grid;gap:10px;margin:14px 0}.lv>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--soft);border-radius:16px;padding:12px}.lv b{font-size:21px}.lv span{font-size:15px;align-self:center}.lv button{background:var(--hot);color:#fff;font-size:19px}
+ruby{display:inline-flex;align-items:center;margin-right:.06em}
+rt{display:inline-flex;align-items:center;font-size:.4em;line-height:1;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+rt i{font-style:normal;display:flex;flex-direction:column;align-items:center}rt u{text-decoration:none;width:.55em;margin-top:-.5em}rt i u{margin:0;width:auto;height:.35em;line-height:.6}
+.lv ruby,.lv rt span{font-size:inherit}.z #ui{font-size:21px}.z .list button,.z .msg,.z .opts button{font-size:21px}.z #where,.z #hc,.z #mute{font-size:15px;white-space:nowrap}.z #hud .wrap{gap:8px}.z #mute{padding:0 8px}.z .small{font-size:18px}.z .go{font-size:22px}.z .wheels div{width:84px}.z .wheels output ruby{margin:0}
+.small{font-size:14px;color:#66557a}
+</style>
+</head>
+<body>
+<div id="hud" class="band"><div class="wrap"><span id="where">偵探集合</span><span id="hc"></span><button id="mute">聲音：開</button></div></div>
+<svg id="scene" viewBox="0 0 800 460" role="group" aria-label="房間"></svg>
+<main id="panel" class="band"><div class="wrap" id="ui"></div></main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],ui=$('#ui');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${b}分之${a}"><span>${a}</span><span>${b}</span></span>`;
+
+// ---- 題庫 ----
+// 國語重點依康軒三上、四上各課的形近字、部件、部首與四字詞；例子和謎題為自編
+const IDIOM={1:[
+ {w:'書包',m:'每天背去上學，裡面放課本。',r:['第一個字，可以說「看□」','第二個字，可以說「麵□」']},
+ {w:'下雨',m:'天上掉下好多水，要拿傘。',r:['第一個字和「上」相反','第二個字，可以說「□衣」']},
+ {w:'朋友',m:'和你一起玩的人。',r:['第一個字有兩個「月」','第二個字，可以說「好□」']},
+ {w:'早餐',m:'早上起床以後吃的東西。',r:['第一個字，可以說「□安」','第二個字，可以說「午□」']},
+ {w:'月亮',m:'晚上在天上，有時候圓，有時候彎。',r:['第一個字，可以說「□餅」','第二個字，可以說「漂□」']}],
+5:[
+ {w:'狐假虎威',m:'狐狸走在老虎前面，動物全都嚇跑了。比喻借別人的力量來嚇人。',r:['第三個字的部首是「虍」','第四個字的部首是「女」']},
+ {w:'胸有成竹',m:'畫家動筆以前，心裡已經有竹子的樣子。比喻做事前早有把握。',r:['第一個字的部首是「肉」（月）','第四個字的部首是「竹」']},
+ {w:'破釜沉舟',m:'過河以後打破鍋子、弄沉船隻，不留退路。比喻下定決心做到底。',r:['第一個字的部首是「石」','第二個字的部首是「金」']},
+ {w:'杯弓蛇影',m:'把映在酒裡的弓當成蛇，嚇得生病。比喻疑神疑鬼，自己嚇自己。',r:['第一個字的部首是「木」','第四個字的部首是「彡」']},
+ {w:'臥薪嘗膽',m:'睡在柴草上，天天嘗苦膽，提醒自己不忘失敗。比喻刻苦自勵。',r:['第二個字的部首是「艸」（艹）','第四個字的部首是「肉」（月）']}],
+3:[
+ {w:'霧裡看花',m:'看得模模糊糊，不清楚。',r:['第一個字的部首是「雨」','第四個字的部首是「艸」（艹）']},
+ {w:'一馬當先',m:'衝在最前面，帶頭去做。',r:['第二個字的部首是「馬」','第三個字的部首是「田」']},
+ {w:'手忙腳亂',m:'做事很慌張，沒有條理。',r:['第二個字的部首是「心」（忄）','第三個字的部首是「肉」（月）']},
+ {w:'不懷好意',m:'心裡藏著壞主意。',r:['第二個字的部首是「心」（忄）','第四個字的部首也是「心」']},
+ {w:'好言好語',m:'用溫和、客氣的話對別人說。',r:['第一個字的部首是「女」','第四個字的部首是「言」']}],
+4:[
+ {w:'披星戴月',m:'一大早就出門，很晚才回來，非常辛苦。',r:['第一個字的部首是「手」（扌）','第二個字的部首是「日」']},
+ {w:'翻山越嶺',m:'越過一座又一座的山，路途很辛苦。',r:['第一個字的部首是「羽」','第三個字的部首是「走」']},
+ {w:'千變萬化',m:'變化非常多，沒有停下來的時候。',r:['第二個字的部首是「言」','第四個字的部首是「匕」']},
+ {w:'不知所措',m:'不知道該怎麼辦才好。',r:['第二個字的部首是「矢」','第四個字的部首是「手」（扌）']},
+ {w:'跋山涉水',m:'走過山路，又渡過河水，路途遙遠又辛苦。',r:['第一個字的部首是「足」','第三個字的部首是「水」（氵）']}]};
+const TYPO={1:[['大陽','太陽','「太」比「大」多一點'],['木子','本子','「本」比「木」多一橫'],['進人','進入','「入」和「人」長得很像，寫法不一樣'],['自色','白色','「白」比「自」少一橫']],
+2:[['公圓','公園','「園」是種花種草的地方'],['園形','圓形','「圓」的裡面是「員」'],['很進','很近','「近」是距離不遠'],['前近','前進','「進」是往前走'],['次風','吹風','「吹」是口字旁，要用嘴巴'],['部伴','陪伴','「陪」的「阝」在左邊']],
+5:[['迫不急待','迫不及待','意思是「來不及等」'],['名列前矛','名列前茅','「茅」是一種草'],['走頭無路','走投無路','是「投靠」的「投」'],['興高彩烈','興高采烈','是「神采」的「采」'],['再接再勵','再接再厲','是「磨厲」的「厲」'],['變本加利','變本加厲','「厲」有猛烈的意思'],['川流不習','川流不息','「不息」就是不停止']],
+3:[['飲科','飲料','「料」是米字旁'],['直物','植物','「植」是木字旁，跟樹木有關'],['補魚','捕魚','「捕」是提手旁，要用手抓'],['訪止','防止','「防」是左邊有「阝」的字'],['拜防','拜訪','「訪」是言字旁，見面要說話'],['夫望','失望','「失」比「夫」多了一撇']],
+4:[['吃警','吃驚','「驚」的下面是「馬」，馬受到驚嚇'],['幸苦','辛苦','「辛」的上面是一點一橫'],['成熱','成熟','「熟」的左上角是「享」'],['開郎','開朗','「朗」的右邊是「月」，月光很明亮'],['塔車','搭車','「搭」是提手旁，是一個動作'],['問提','問題','「題」的右邊是「頁」'],['時鍾','時鐘','「鐘」的右邊是「童」']]};
+const GOOD={1:['大人','太太','人口','入口','本來','木頭','白雲','自己','天空'],2:['花園','圓球','走進','附近','單位','拉手','吹氣','一次','全部','陪你'],5:['七上八下','井底之蛙','亡羊補牢','對牛彈琴','五花八門','自言自語','目不轉睛','手忙腳亂'],3:['材料','科學','失去','丈夫','種植','直線','捕捉','補習','訪問','預防'],4:['警察','幸福','熟悉','熱鬧','明朗','新郎','高塔','搭配','堤防','題目','提醒','鐘聲']};
+const RID={1:[['「日」和「月」在一起，好亮啊！','明','朋早星'],['「人」在樹「木」旁邊，坐下來休息。','休','林你校'],['三個「木」在一起，有好多樹。','森','林果本'],['上面「小」，下面「大」。','尖','美太天'],['「口」和「鳥」在一起，小鳥在唱歌。','鳴','吃唱叫']],
+5:[['「人」說出的「言」語，一定要做到。','信','計話位'],['「心」上插著一把「刃」，還是撐了下去。','忍','忘志念'],['「禾」苗旁邊有「火」，農人在這個季節收割。','秋','愁炊炒'],['「門」裡躲著一隻「耳」朵，什麼消息都知道。','聞','問間悶'],['太陽「日」落到了最下面，「莫」要貪玩該回家。','暮','墓慕募']],
+3:[['水面被風吹過，皺得像一層「皮」。','波','坡破披'],['姓「王」的人站在「里」長旁邊。','理','埋鯉狸'],['「心」裡慌慌的，臉色發「白」。','怕','忙快情'],['左邊是「心」，右邊是「亡」，一直沒有時間休息。','忙','怕忘快'],['「人」站在「禺」旁邊，布袋戲裡少不了它。','偶','遇寓隅']],
+4:[['「竹」子下面有個「扁」，讀文章時會用到這個字。','篇','遍騙編'],['「分」開東西，下面用器「皿」裝。','盆','盤盛盜'],['「酉」的旁邊有個「己」，把兩樣東西搭在一起。','配','酒醒酸'],['「人」站在「皆」旁邊，馬□的□。','偕','楷階諧'],['「扁」坐在「辶」上面，全部都走過一次。','遍','篇騙編']]};
+const TALES={1:[['早上，校長走進學校。','中午，校長和我們一起吃飯。','下午，校長走進教室。','晚上，月亮出來了，校長不見了！'],['先拿一個杯子。','再把水倒進杯子。','然後把花放進水裡。','最後把花放在門邊。']],
+5:[['諸葛亮發現敵軍快攻到城下，城裡卻沒有多少士兵。','他下令打開城門，自己坐在城樓上彈琴。','司馬懿看見城門大開，懷疑裡面有埋伏。','司馬懿決定退兵，危機就這樣解除了。'],['校長發現校慶的經費不夠，心裡很著急。','為了省錢，他決定每天放學後自己試做點心。','經過十幾次失敗，他終於做出滿意的味道。','現在只剩最後一步：把成品藏好，等大家來。']]};
+const TALE=[
+ ['首先，校長把麵粉和雞蛋倒進大碗裡。','接著，他把麵糊攪拌均勻，倒進模子。','然後，他把模子送進烤箱，等了四十分鐘。','最後，他拿出香噴噴的成品，悄悄藏了起來。'],
+ ['清晨，校長第一個走進校門。','八點鐘，他站在門口跟大家說早安。','中午，他和同學一起吃營養午餐。','放學後，他抱著一個大箱子，悄悄走掉了。'],
+ ['校長先在花盆裡裝滿泥土。','他把種子埋進土裡，再澆一點水。','過了一個星期，土裡冒出小小的綠芽。','一個月後，花盆裡開出了第一朵花。']
+];
+const PLACE=['體育館','廚房','音樂教室','電腦教室','保健室'];
+
+// ---- 狀態 ----
+let S={on:false,seed:1,g:3,room:0,done:[],hints:0,sec:0},G=null,sound=true,cur=null;
+const KEY='escapeprincipal3';
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.done))S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ac,susp=false;
+function beep(...ns){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+$('#mute').onclick=()=>{sound=!sound;$('#mute').textContent='聲音：'+(sound?'開':'關');zy($('#hud'))};
+
+// ---- 產生一局 ----
+function gen(seed,g){
+ let s=seed>>>0;const rnd=()=>{s=s+0x6D2B79F5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const R=(a,b)=>a+Math.floor(rnd()*(b-a+1)),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[R(0,a.length-1)];
+ const D='0123456789'.split('');
+ // 教室
+ // 三上：除法、毫米、面積。四上：除以兩位數、角度、整數四則
+ let red=R(4,9),hr;const k=g==3?R(3,9):R(12,29),mm=R(2,9),cm=R(3,7),deg=R(3,8);
+ let bl,gr,g1,g2,g3;
+ if(g==3){bl=mm;const w=R(2,4),h=w==4?1:R(1,2);const top=R(1,w-1);gr=w*h+top;
+  bl=mm;const L=cm*10+mm;
+  g1={note:`藍色：鉛筆長 ${cm} 公分又幾毫米？`,html:`<svg class="fig" style="width:min(420px,88vw)" viewBox="0 0 440 130" role="img" aria-label="鉛筆放在尺上，尾端在 ${cm} 公分後第 ${mm} 小格">${`<path d="M20 34h${L*5-18}v24h-${L*5-18}z" fill="#4a7fb0"/><path d="M${L*5+2} 34l18 12-18 12z" fill="#f2c49b"/><path d="M${L*5+20} 26v50" stroke="#d9482b" stroke-width="2"/>`}<path d="M10 70h420v46H10z" fill="#ffe48a"/>${Array.from({length:81},(_,i)=>`<path d="M${20+i*5} 70v${i%10?(i%5?10:15):22}" stroke="#2b1a3a" stroke-width="${i%10?1:2}"/>`).join('')}${Array.from({length:9},(_,i)=>`<text x="${20+i*50}" y="110" text-anchor="middle" font-size="15" fill="#2b1a3a">${i}</text>`).join('')}</svg><p>藍色鉛筆放在尺上，尺上的數字是公分，一小格是 1 毫米。</p><p>鉛筆長 ${cm} 公分又幾毫米？多出來的毫米數，就是藍色的數字。</p>`,h1:`藍色：從 ${cm} 公分開始往右數小格。`};
+  g2={note:'綠色：布告欄塗色的地方有幾平方公分？（'+w+' 個一排，排 '+h+' 排，上面再多 '+top+' 個）',html:`<svg class="fig" viewBox="0 0 200 140" role="img" aria-label="方格圖">${Array.from({length:12},(_,i)=>{const x=i%4,y=2-Math.floor(i/4);const on=(y<h&&x<w)||(y==h&&x<top);return`<rect x="${20+x*40}" y="${10+(2-y)*40}" width="40" height="40" fill="${on?'#4aa878':'#fff'}" stroke="#66557a" stroke-width="2"/>`}).join('')}</svg><p>每一格是 1 平方公分。塗綠色的地方一共是幾平方公分？這就是綠色的數字。</p>`,h1:'綠色：一格一格數，或是先算長方形再加上面的。'};
+  g3={note:`紅色：${red*k} 枝粉筆，每 ${k} 枝裝一盒，可以裝幾盒？`,html:`<p>書包裡有一張紅色的紙條：</p><p class="big">${red*k} 枝粉筆，每 ${k} 枝裝一盒</p><p>可以裝成幾盒？這就是紅色的數字。</p>`};
+ }else if(g==4){bl=deg;const c=R(3,9),b=R(12,28);gr=R(2,9);const a=b*c+gr;const rad=deg*10*Math.PI/180;
+  g1={note:'藍色：量角器上的角是 □0 度',html:`<svg class="fig" style="width:min(340px,86vw)" viewBox="-160 -150 320 175" role="img" aria-label="量角器上有一個角"><path d="M-140 0A140 140 0 0 1 140 0z" fill="#cfe0f4" stroke="#2f6fc4" stroke-width="3"/>${Array.from({length:19},(_,i)=>{const t=i*10*Math.PI/180,p=q=>`${(q*Math.cos(t)).toFixed(1)} ${(-q*Math.sin(t)).toFixed(1)}`,[x,y]=p(108).split(' ');return`<path d="M${p(140)}L${p(126)}" stroke="#2b1a3a" stroke-width="2"/>`+(i%3==0?`<text x="${x}" y="${+y+(i%18?5:-8)}" text-anchor="middle" font-size="15" fill="#2b1a3a">${i*10}</text>`:'')}).join('')}<path d="M150 0H0L${(138*Math.cos(rad)).toFixed(1)} ${(-138*Math.sin(rad)).toFixed(1)}" fill="none" stroke="#d9482b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><p>一條邊對準右邊的 0 度，每一小格是 10 度。紅線夾出來的角是 □0 度。</p><p>□ 就是藍色的數字。</p>`,h1:'藍色：從 0 度那條邊開始，每一格加 10 度。'};
+  g2={note:`綠色：${a}－${b}×${c}＝□`,html:`<p>布告欄上釘著一張綠色的算式：</p><p class="big">${a} － ${b} × ${c} ＝ □</p><p>□ 就是綠色的數字。小心，要先算哪一個？</p>`,h1:'綠色：有乘也有減，要先算乘法。'};
+  g3={note:`紅色：${red*k}÷${k}＝□`,html:`<p>書包裡有一張紅色的紙條：</p><p class="big">${red*k} ÷ ${k} ＝ □</p><p>□ 就是紅色的數字。</p>`};
+ }
+ else if(g==1){const a=R(1,6),b=R(1,9-a),x=R(1,8);red=a+b;bl=R(1,9);gr=10-x;
+  g3={note:`紅色：${a}＋${b}＝□`,html:`<p>書包裡有一張紅色的紙：</p><p class="big">${a} ＋ ${b} ＝ □</p><p>□ 就是紅色的數字。</p>`};
+  g1={note:'藍色：時鐘上是幾點？（短針指的數字）',html:clock(bl,0)+'<p>時鐘停住了。現在是幾點？這就是藍色的數字。</p>',h1:'藍色：看短針指到哪個數字。'};
+  g2={note:`綠色：10－${x}＝□`,html:`<p>布告欄上有綠色的算式：</p><p class="big">10 － ${x} ＝ □</p><p>□ 就是綠色的數字。</p>`,h1:`綠色：${x} 和多少合起來是 10？`};hr=`紅色：從 ${Math.max(a,b)} 往上數 ${Math.min(a,b)}。`;
+ }else if(g==2){const a=R(15,60),d=pick([2,4,5,8,3,6]),h=R(2,4),st=R(1,9-h);red=R(3,9);bl=st+h;gr=R(3,9);
+  g3={note:`紅色：${a}＋□＝${a+red}`,html:`<p>書包裡有一張紅色的紙條：</p><p class="big">${a} ＋ □ ＝ ${a+red}</p><p>□ 就是紅色的數字。</p>`};
+  g1={note:`藍色：${st} 點再過 ${h} 小時，是幾點？`,html:clock(st,0)+`<p>時鐘停在 ${st} 點。藍色紙條寫著：「再過 ${h} 小時，我就準備好了。」</p><p>那時候是幾點？這就是藍色的數字。</p>`,h1:`藍色：從 ${st} 點往後數 ${h} 個小時。`};
+  g2={note:`綠色：□×${d}＝${gr*d}`,html:`<p>布告欄上釘著綠色的算式：</p><p class="big">□ × ${d} ＝ ${gr*d}</p><p>□ 就是綠色的數字。</p>`,h1:`綠色：背背看 ${d} 的乘法。`};hr=`紅色：用減法，${a+red}－${a}。`;
+ }else if(g==5){red=R(2,9);const [m,n]=pick([[2,3],[3,4],[2,5],[3,5],[4,5],[5,6]]),[bs,ht]=pick([[6,3],[4,3],[5,2],[8,2],[7,2],[4,2],[3,2]]),[fa,fb,fm]=pick([[3,4,2],[2,3,4],[2,3,3],[4,5,2],[2,5,4],[3,5,3],[3,8,3],[1,6,5]]);bl=bs*ht/2;gr=fa*fm;
+  g3={note:`紅色：${red*m} 和 ${red*n} 的最大公因數`,html:`<p>書包裡有一張紅色的紙條：</p><p class="big">${red*m} 和 ${red*n}</p><p>這兩個數的最大公因數，就是紅色的數字。</p>`};
+  g1={note:`藍色：底 ${bs} 公分、高 ${ht} 公分的三角形，面積是幾平方公分？`,html:`<svg class="fig" viewBox="0 0 260 150" role="img" aria-label="三角形"><path d="M30 120h200L90 24z" fill="#4a7fb0"/><path d="M90 24v96" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/><path d="M90 108h12v12" fill="none" stroke="#fff" stroke-width="3"/><text x="130" y="143" text-anchor="middle" font-size="17" fill="#2b1a3a">底 ${bs} 公分</text><text x="106" y="102" font-size="17" fill="#fff">高 ${ht} 公分</text></svg><p>藍色三角形的面積是幾平方公分？這就是藍色的數字。</p>`,h1:'藍色：三角形面積是底乘以高，再除以 2。'};
+  g2={note:`綠色：${fr(fa,fb)}＝${fr('□',fb*fm)}`,html:`<p>布告欄上釘著綠色的算式：</p><p class="big">${fr(fa,fb)} ＝ ${fr('□',fb*fm)}</p><p>□ 就是綠色的數字。</p>`,h1:`綠色：分母 ${fb} 乘以幾會變成 ${fb*fm}？`};hr=`紅色：找出能同時整除 ${red*m} 和 ${red*n} 的數，選最大的。`;
+ }else if(g==6){const [fa,fb,m]=pick([[3,4,2],[2,3,3],[2,3,4],[3,5,2],[3,5,3],[2,5,2],[4,5,2],[1,2,5],[1,2,7]]),d=R(2,9),[p,q,t]=pick([[3,2,4],[5,3,3],[4,3,2],[5,2,4],[2,3,3],[7,4,2],[5,1,7]]);red=fa*m;bl=R(3,9);gr=q*t;
+  g3={note:`紅色：${fr(fa,fb)}÷${fr(1,fb*m)}＝□`,html:`<p>書包裡有一張紅色的紙條：</p><p class="big">${fr(fa,fb)} ÷ ${fr(1,fb*m)} ＝ □</p><p>□ 就是紅色的數字。</p>`};
+  g1={note:`藍色：${(bl*d/10).toFixed(1)}÷0.${d}＝□`,html:`<p>藍色海報上寫著：</p><p class="big">${(bl*d/10).toFixed(1)} ÷ 0.${d} ＝ □</p><p>□ 就是藍色的數字。</p>`,h1:`藍色：兩個數都乘以 10，變成 ${bl*d}÷${d}。`};
+  g2={note:`綠色：${p}：${q}＝${p*t}：□`,html:`<p>布告欄上釘著綠色的比：</p><p class="big">${p}：${q} ＝ ${p*t}：□</p><p>□ 就是綠色的數字。</p>`,h1:`綠色：${p} 乘以幾會變成 ${p*t}？`};hr=`紅色：先通分，${fr(fa,fb)} 等於 ${fr(fa*m,fb*m)}。`;
+ }
+ const cols=mix([['紅',red],['藍',bl],['綠',gr]]);
+ const r1={name:'教室',intro:g<3?'校長不見了！你和小狗阿福跑進教室，門關起來了。快找線索，打開門！':'放學後，校長的廣播只說到一半就停了：「我在……」你和校狗阿福衝進最後看到校長的教室，門「喀」一聲鎖上了！',spots:[
+  {id:'board',n:'黑板',t:'clue',note:'開門順序：'+cols.map(c=>c[0]).join('、'),html:`<p class="big">開門順序：${cols.map(c=>c[0]).join(' → ')}</p><p>黑板上只寫了顏色，每種顏色應該都代表一個數字。</p>`},
+  {id:'bag',n:'紅色書包',t:'clue',...g3},
+  {id:'clock',n:g<3?'藍色時鐘':{3:'藍色鉛筆和尺',4:'藍色量角器',5:'藍色三角形',6:'藍色海報'}[g],t:'clue',note:g1.note,html:g1.html},
+  {id:'pin',n:'綠色布告欄',t:'clue',note:g2.note,html:g2.html}],
+  door:{t:'wheel',q:'門上有三個數字轉盤。',set:[D,D,D],ans:cols.map(c=>''+c[1]),h:[`${hr||`紅色：想想 ${k} 乘以多少是 ${red*k}。`}${g1.h1}${g2.h1}`,`紅色是 ${red}，藍色是 ${bl}，綠色是 ${gr}。再看看黑板寫的順序。`]}};
+ // 圖書館
+ const bd=g<3?1:g>4?5:g,gt=g==6?5:g,ID=IDIOM[bd],ty=pick(TYPO[gt]),bk=mix([ty[0],...mix(GOOD[gt]).filter(x=>x!=ty[1]).slice(0,4)]),id=pick(ID),rd=pick(RID[bd]),tl=pick(TALES[bd]||TALE);
+ const r2={name:'圖書館',intro:g<3?'這裡是圖書館，有好多書。桌上有紙條，校長來過這裡！':'門開了，裡面是圖書館。書被翻得亂七八糟，桌上還有撕碎的紙條。校長一定來過這裡！',spots:[
+  {id:'shelf',n:'書架',t:'one',q:'五本書的書背上都有一個語詞，其中一本寫錯字了。把它抽出來看看！',o:bk,ans:ty[0],h:[g<3?'有的字長得很像，一個一個看清楚。':g>4?'唸起來一樣，字卻不一樣。想想每個字的意思。':'有兩個字長得很像，注意看它們的部首或偏旁。',`正確的寫法是「${ty[1]}」，${ty[2]}。`],win:`正確的寫法是「${ty[1]}」。書裡掉出一張卡片！`,note:'語詞的意思：'+id.m},
+  {id:'paper',n:'碎紙條',t:'order',q:'紙條被撕成四張。照事情發生的順序，一張一張點。',o:mix([0,1,2,3]).map(i=>[i,tl[i]]),ans:[0,1,2,3],h:['找找看表示時間或順序的詞。',`第一張是：「${tl[0]}」`],win:'紙條拼好了，背面有字！',note:'語詞線索：'+id.r[0]},
+  {id:'lamp',n:'檯燈下的字謎',t:'one',q:`猜一個字：「${rd[0]}」`,o:mix([rd[1],...rd[2]]),ans:rd[1],h:['把「」裡面的字拼起來。',`答案是「${rd[1]}」。`],win:`沒錯，就是「${rd[1]}」！燈座下壓著一張卡片。`,note:'語詞線索：'+id.r[1]}],
+  door:{t:'wheel',q:`門上有${g<3?'兩':'四'}個國字轉盤，要轉出一個${g<3?'':g>4?'四字成':'四字'}語${g>4?'':'詞'}。`,set:[...id.w].map((_,i)=>mix([...new Set(ID.map(x=>x.w[i]))])),ans:[...id.w],h:['先看筆記本裡「語詞的意思」，再看另外兩條線索。',`第一個字是「${id.w[0]}」，最後一個字是「${id.w.slice(-1)}」。`]}};
+ // 自然教室
+ const A=g==3?R(21,29):R(31,49),B=R(6,g==3?8:9),C=g==3?R(5,15):R(11,30),n3=R(2,3);
+ const six=(yes,no)=>{const y=mix(yes).slice(0,n3);return[y,mix([...y,...mix(no).slice(0,6-y.length)])]};
+ const [iron,io]=six(['鐵釘','迴紋針','長尾夾','鐵罐'],['橡皮擦','鋁罐','銅線','玻璃珠','木筷','塑膠尺']);
+ const [salt,so]=six(['食鹽','砂糖','冰糖'],['麵粉','沙子','胡椒粉','綠豆','小石頭']);
+ const [flo,fo]=six(['布袋蓮','大萍','青萍'],['荷花','香蒲','睡蓮','水蘊草','臺灣萍蓬草']);
+ const lightN=`${g==3?'燒杯':'燈光'}的數字：${A}`;
+ const quake={id:'moon',n:'地震海報',t:'order',q:'地震來了！要照什麼順序做？',o:mix([[0,'趴下來。'],[1,'躲到桌子下面，保護頭。'],[2,'抓住桌腳。'],[3,'等不搖了，再聽老師的話走出去。']]),ans:[0,1,2,3],h:['先讓身體變低，才不會跌倒。','第一個是「趴下來」，最後才走出去。'],win:'順序對了！海報後面有一個數字。'};
+ const mk=(z,yes,no)=>{const [a,o]=six(yes,no);return{t:'multi',o,ans:a,...z,h:[z.h[0],z.h[1]+`一共有 ${a.length} 個。`]}};
+ let rx;
+ if(g<3){const [a,b,c]=g==1?mix([1,2,3,4,5,6,7,8,9]).slice(0,3):[R(20,49),R(10,39),R(5,19)],od=mix([['手電筒',a],['扇子',b],['海報',c]]);
+  rx={name:'自然教室',intro:'好暗！什麼都看不到。先找到手電筒，讓這裡亮起來！',spots:[
+   {id:'wire',n:'手電筒和小熊',t:'one',q:'手電筒從左邊照小熊。小熊的影子會在哪裡？',o:mix(['右邊的牆上','左邊的牆上','沒有影子']),ans:'右邊的牆上',h:['光被小熊擋住的地方，會變暗。','影子會在光的另外一邊。'],win:'答對了！影子裡有一個數字。',note:`手電筒的數字：${a}`},
+   mk({id:'sink',n:'扇子',go:'搧一搧',bad:'太重了，風吹不動。',few:'選的都對，可是還有別的也會被吹走。',q:'用扇子搧一搧，哪些會被風吹走？全部選出來。',h:['風吹得動輕輕的東西。','想想哪些很輕。'],win:'吹走了！桌上出現一個數字。',note:`扇子的數字：${b}`},['紙片','羽毛','樹葉'],['石頭','椅子','書包','鐵罐','水壺','桌子']),
+   {...quake,note:`海報的數字：${c}`}],
+   door:g==1?{t:'wheel',q:`門上寫著：<b>${od.map(x=>x[0]).join('、')}</b>。照順序轉出數字。`,set:[D,D,D],ans:od.map(x=>''+x[1]),h:['看看筆記本，每一樣東西都有一個數字。',`第一個數字是 ${od[0][1]}。`]}
+    :{t:'wheel',q:'門上貼著算式：<b>手電筒 ＋ 扇子 － 海報</b>',set:[D,D],ans:[...String(a+b-c)],h:['先加起來，再減掉。數字都在筆記本裡。',`${a}＋${b}＝${a+b}，再減掉 ${c}。`]}};
+ }
+ if(g==5){const a=R(50,70),b=R(15,25),c=R(6,9);
+  rx={name:'自然教室',intro:'桌上的蠟燭還在冒煙，旁邊擺著鐵釘和星空海報。校長好像剛做完實驗就離開了！',spots:[
+   {id:'wire',n:'蠟燭和玻璃杯',t:'one',q:'把點燃的蠟燭用玻璃杯蓋住，過一會兒火就熄了。為什麼？',o:mix(['杯子裡的氧氣不夠了','蠟燭的溫度太高了','杯子裡沒有空氣了']),ans:'杯子裡的氧氣不夠了',h:['燃燒需要可燃物、助燃物，還要溫度夠高。蓋住以後，哪一樣會變少？','杯子裡還有空氣，只是能幫助燃燒的氣體變少了。'],win:'沒錯！杯底露出一個數字。',note:`蠟燭的數字：${a}`},
+   mk({id:'sink',n:'鐵釘',go:'開始防鏽',bad:'反而會讓鐵釘更容易生鏽。',few:'選的都對，可是還有別的方法也有用。',q:'哪些方法可以讓鐵釘不容易生鏽？全部選出來。',h:['鐵碰到水和空氣就容易生鏽。','能隔開水和空氣，或保持乾燥的方法才有用。'],win:'防鏽成功！鐵釘盒上有一個數字。',note:`鐵釘的數字：${b}`},['塗上油漆','擦乾後放在乾燥處','抹一層油'],['泡在水裡','淋上醋','放在潮溼的地方','沾上鹽水','丟在雨中']),
+   {id:'moon',n:'太陽系海報',t:'order',q:'從離太陽最近的開始，照順序點出這四顆行星。',o:mix([[0,'水星'],[1,'金星'],[2,'地球'],[3,'火星']]),ans:[0,1,2,3],h:['地球是第三顆行星。','離太陽最近的是水星。'],win:'順序對了！海報翻面，出現一個數字。',note:`海報的數字：${c}`}],
+   door:{t:'wheel',q:'門上貼著算式：<b>（蠟燭 － 鐵釘）× 海報</b>',set:[D,D,D],ans:[...String((a-b)*c)],h:['有括號，先算括號裡面的。',`${a}－${b}＝${a-b}，再乘以 ${c}。`]}};
+ }
+ if(g==6){const d=R(3,9),q=R(12,24),c=R(11,30),a=(q*d/10).toFixed(1);
+  rx={name:'自然教室',intro:'桌上有一個繞滿電線的電磁鐵，還有好幾杯水溶液。校長好像做實驗做到一半就離開了！',spots:[
+   mk({id:'wire',n:'電磁鐵',go:'通電試試',bad:'沒有讓磁力變強。',few:'選的都對，可是還有別的方法也有用。',q:'哪些方法可以讓電磁鐵的磁力變強？全部選出來。',h:['磁力的強弱和電流大小、線圈圈數有關，軸心的材料也有影響。','想想哪些會讓電流變大、線圈變多，或軸心更適合。'],win:'吸力變強了！吸起一張寫著數字的鐵片。',note:`電磁鐵的數字：${a}`},['增加線圈的圈數','多串聯一顆電池','軸心換成鐵棒'],['減少線圈的圈數','軸心換成木棒','拿掉一顆電池','電線換一種顏色','軸心換成塑膠棒']),
+   mk({id:'sink',n:'石蕊試紙',go:'放進試紙',bad:'沒有讓藍色石蕊試紙變紅。',few:'選的都對，可是還有別的也會。',q:'哪些水溶液會讓藍色石蕊試紙變成紅色？全部選出來。',h:['酸性的水溶液會讓藍色石蕊試紙變紅。','想想喝起來酸酸的飲料或調味料。'],win:'試紙變紅了！上面出現一個數字。',note:`石蕊試紙的數字：0.${d}`},['白醋','檸檬汁','汽水'],['小蘇打水','肥皂水','石灰水','食鹽水','糖水']),
+   {id:'moon',n:'天氣海報',t:'order',q:'雨是怎麼來的？照順序點。',o:mix([[0,'地面的水蒸發，變成水蒸氣。'],[1,'水蒸氣上升，遇冷凝結成小水滴。'],[2,'許多小水滴聚在一起，形成雲。'],[3,'水滴越來越大，落下來變成雨。']]),ans:[0,1,2,3],h:['先想想水怎麼跑到天上。','第一步是蒸發，最後一步是下雨。'],win:'順序對了！海報翻面，出現一個數字。',note:`海報的數字：${c}`}],
+   door:{t:'wheel',q:'門上貼著算式：<b>電磁鐵 ÷ 石蕊試紙 × 海報</b>',set:[D,D,D],ans:[...String(q*c)],h:['由左往右算，先除再乘。',`${a}÷0.${d}＝${q}，再乘以 ${c}。`]}};
+ }
+ const r3=rx||(g==3?{name:'自然教室',intro:'自然教室的桌上擺滿了實驗器材，還冒著小泡泡。校長好像做實驗做到一半就離開了！',spots:[
+  {id:'wire',n:'燒杯和材料',t:'multi',go:'倒進水裡攪拌',bad:'沒有溶解，還看得到。',few:'選的都會溶解，可是還有別的也會。',q:'把這些材料各取一點，放進水裡攪拌。哪些會溶解？全部選出來。',o:so,ans:salt,h:['溶解以後，在水裡就看不到一顆一顆的東西了。',`想想廚房裡哪些材料能讓水變鹹或變甜。一共有 ${salt.length} 樣。`],win:'都溶解了！燒杯底下露出一個數字。',note:lightN},
+  {id:'sink',n:'水槽和磁鐵',t:'multi',go:'放下磁鐵',bad:'沒有被吸起來。',few:'選的都對，可是還有東西會被吸起來。',q:'把磁鐵放進水槽。哪些東西會被吸起來？全部選出來。',o:io,ans:iron,h:['磁鐵不是所有金屬都能吸，它能吸含鐵的東西。',`鋁和銅吸不起來。這裡一共有 ${iron.length} 樣東西會被吸起來。`],win:'吸起來了！鐵盒底下刻著一個數字。',note:`磁鐵的數字：${B}`},
+  {id:'moon',n:'空氣實驗海報',t:'one',q:'海報上寫著：「把衛生紙塞在杯底，杯口朝下，直直壓進水裡。衛生紙會怎麼樣？」',o:mix(['不會溼','全部溼掉','只有溼一半']),ans:'不會溼',h:['杯子裡看起來是空的，其實裝滿了什麼？','空氣占有空間，水就進不到杯底。'],win:'對了！空氣占有空間，把水擋在外面。海報背面有一個數字。',note:`海報的數字：${C}`}],
+  door:{t:'wheel',q:'門上貼著：<b>燒杯 × 磁鐵，再減掉海報</b>',set:[D,D,D],ans:[...String(A*B-C)],h:['先算乘法，再減。數字都在筆記本裡。',`${A}×${B}＝${A*B}，再減掉 ${C}。`]}}
+ :{name:'自然教室',intro:'好暗！這裡停電了，幾乎什麼都看不到。先想辦法讓燈亮起來吧。',spots:[
+  {id:'wire',n:'壞掉的電路',t:'circuit',q:'電線有兩個缺口。選兩樣東西補上去，讓燈泡亮起來。',o:mix(['鐵釘','銅線','鋁箔','橡皮擦','塑膠尺','木筷']),ans:['鐵釘','銅線','鋁箔'],h:['電要能通過才會亮。金屬和不是金屬的東西，哪一種能通電？','鐵、銅、鋁都是金屬，都能通電。'],win:'燈亮了！牆上出現一個數字。',note:lightN},
+  {id:'sink',n:'水生植物缸',t:'multi',go:'撈起來',bad:'不是漂浮在水面的植物。',few:'選的都對，可是還有別的也漂在水面上。',q:'哪些水生植物會漂浮在水面，根沒有固定在水底的泥土裡？全部選出來。',o:fo,ans:flo,h:['荷花和睡蓮的根都長在水底的泥土裡。',`名字有「萍」不一定都是喔！一共有 ${flo.length} 種。`],win:'撈起來了！水缸底下有一個數字。',note:`水缸的數字：${B}`},
+  {id:'moon',n:'地震防災海報',t:'order',q:'海報被撕亂了！教室裡發生地震時，要照什麼順序做？',o:mix([[0,'趴下，壓低身體。'],[1,'躲到桌子下，保護頭和頸部。'],[2,'抓緊桌腳，穩住身體。'],[3,'等搖晃停了，再照老師的指示離開。']]),ans:[0,1,2,3],h:['口訣是「趴下、掩護、穩住」。','第一個動作是趴下，離開教室是最後一步。'],win:'順序對了！海報翻面，出現一個數字。',note:`海報的數字：${C}`}],
+  door:{t:'wheel',q:'門上貼著算式：<b>燈光 × 水缸 － 海報</b>',set:[D,D,D],ans:[...String(A*B-C)],h:['先乘法，再減法。數字都在筆記本裡。',`${A}×${B}＝${A*B}，再減掉 ${C}。`]}});
+ // 校長室
+ const [X,Y]=mix(PLACE),kids=mix(['小華','小美','阿明']),up=R(g<4?2:3,4),ew=pick([-1,1]),b=R(1,3),dn=g<4?0:R(1,up-1),cell=(4-up+dn)*7+3+ew*b;
+ const nums=(lo,hi,n)=>{const z=new Set();while(z.size<n)z.add(R(lo,hi));return[...z]},rest=mix(PLACE.filter(p=>p!=Y)),fx=x=>String(+x.toFixed(3));
+ const pool=g==1?nums(1,30,4).map(n=>[n,n]):g==2?nums(20,199,4).map(n=>[n,n]):g==5?(()=>{const n=R(2,7),a=R(2,8),b=R(1,a-1);return mix([n/10,(n*100+a*10)/1000,(n*100+b)/1000,(n+1)/10]).map(x=>[x,fx(x)])})():g==6?mix([[1,2],[2,3],[3,4],[4,5],[5,6],[3,8],[2,5],[1,3],[7,8],[1,4]]).slice(0,4).map(([a,b])=>[a/b,fr(a,b)]):g==3?mix([1,2,3,4,5,6,7]).slice(0,4).map(n=>[n/8,fr(n,8)]):(()=>{const d=pick([4,5,6]);return mix(Array.from({length:3*d-1},(_,i)=>i+1).filter(n=>n%d)).slice(0,4).map(n=>[n/d,n<d||rnd()<.5?fr(n,d):Math.floor(n/d)+' '+fr(n%d,d)])})();
+ const r4={name:'校長室',intro:g<3?'這裡是校長的房間！杯子裡的茶還熱熱的。校長到底在哪裡？':'終於到校長室了！桌上的茶還是溫的，校長一定就在附近。他到底在學校的哪裡？',spots:[
+  {id:'safe',n:'保險箱',t:'order',moon:1,q:`四個按鈕上有${g<3?'數字':g==5?'小數':'分數'}。從最小的開始，照順序按到最大。`,o:pool,ans:pool.map(p=>p[0]).sort((a,b)=>a-b),h:g==1?['數數看，先數到的比較小。','先看看哪一個最小。']:g==2?['先比百位，再比十位，最後比個位。','沒有百位的數字比較小。']:g==5?['從十分位開始，一位一位比。','可以在後面補 0，讓每個小數的位數一樣多。']:['想像同一個披薩，哪一份比較大？',g==6?'把分母通分再比，或是換成小數來比。':g==3?'分母一樣，分子越小就越小。':'把帶分數換成假分數，例如 1 又 4 分之 3 就是 4 分之 7，再比分子。'],win:'保險箱開了，裡面是一串萬用鑰匙！',note:'拿到萬用鑰匙，可以打開任何一間教室，但校長只在其中一間。'},
+  {id:'map',n:'校園地圖',t:'map',q:g<3?`從校門開始，往上走 ${up} 格，再往${ew>0?'右':'左'}走 ${b} 格。點那一格！`:g>4?`錄音帶藏在這裡：地圖上一格是 50 公尺。從校門出發，向北走 ${up*50} 公尺，再向${ew>0?'東':'西'}走 ${b*50} 公尺，最後向南走 ${dn*50} 公尺。點出那一格！`:`錄音帶藏在這裡：從校門出發，向北走 ${up} 格，再向${ew>0?'東':'西'}走 ${b} 格${dn?`，最後向南走 ${dn} 格`:''}。點出那一格！`,ans:cell,h:[g<3?'手指放在校門，一格一格走。':g>4?'先算每一段要走幾格：公尺數除以 50。':'地圖上方是北方，右邊是東方。','手指放在校門那一格，一邊數一邊走。校門那格不算第一步。'],win:g<3?'找到一張紙條！':`找到錄音帶了！裡面有${g>4?'四':'三'}位同學說的話。`,note:g<3?'校長不在的地方，三個同學都說對了。':`錄音帶最後一句：「${g>4?'四':'三'}個人裡面，只有一個人說真話。」`},
+  {id:'photo',n:g<3?'同學說的話':g>4?'四張證詞':'三張證詞',t:'clue',note:g<3?`校長不在${rest.join('、')}。`:`${g>4?`小傑：「校長在${rest.find(p=>p!=X)}。」`:''}${kids[0]}：「校長在${X}。」${kids[1]}：「校長不在${Y}。」${kids[2]}：「校長不在${X}。」`,html:g<3?`<div class="list"><p>${kids[0]}說：「校長不在<b>${rest[0]}</b>，也不在<b>${rest[1]}</b>。」</p><p>${kids[1]}說：「校長不在<b>${rest[2]}</b>。」</p><p>${kids[2]}說：「校長不在<b>${rest[3]}</b>。」</p></div><p>他們說的都是真的。那校長會在哪裡呢？</p>`:`<div class="list">${g>4?`<p>小傑說：「校長在<b>${rest.find(p=>p!=X)}</b>。」</p>`:''}<p>${kids[0]}說：「校長在<b>${X}</b>。」</p><p>${kids[1]}說：「校長不在<b>${Y}</b>。」</p><p>${kids[2]}說：「校長不在<b>${X}</b>。」</p></div><p>這些話怎麼怪怪的？好像有人說謊。</p>`}],
+  door:{t:'one',q:'拿出萬用鑰匙，你要打開哪一間？',o:mix(PLACE),ans:Y,h:g<3?['把校長不在的地方，一個一個去掉。',`剩下的就是${Y}。`]:[`${kids[0]}和${kids[2]}說的話剛好相反，所以真話一定是他們其中一個說的。那${kids[1]}呢？`,`真話已經在${kids[0]}和${kids[2]}之中了，所以${kids[1]}說的是假話。「不在${Y}」是假的，代表什麼？`]}};
+ return{rooms:[r1,r2,r3,r4],Y};
+}
+function clock(h,m){const a=(h%12+m/60)*30,b=m*6;return`<svg class="fig" style="width:170px" viewBox="-60 -60 120 120" role="img" aria-label="時鐘"><circle r="56" fill="#2f6fc4"/><circle r="48" fill="#fff"/>${Array.from({length:12},(_,i)=>`<text x="${(38*Math.sin((i+1)*Math.PI/6)).toFixed(1)}" y="${(5-38*Math.cos((i+1)*Math.PI/6)).toFixed(1)}" text-anchor="middle" font-size="13" fill="#2b1a3a">${i+1}</text>`).join('')}<path d="M0 0V-22" stroke="#2b1a3a" stroke-width="6" stroke-linecap="round" transform="rotate(${a})"/><path d="M0 0V-34" stroke="#d9482b" stroke-width="4" stroke-linecap="round" transform="rotate(${b})"/><circle r="4" fill="#2b1a3a"/></svg>`}
+function moon(i){return`<svg width="54" height="54" viewBox="-30 -30 60 60" role="img" aria-label="${['全暗的月亮','右半邊亮的月亮','全亮的圓月','左半邊亮的月亮'][i]}"><circle r="27" fill="#3d2354"/>${i==2?'<circle r="25" fill="#ffe48a"/>':i==1?'<path d="M0-25A25 25 0 0 1 0 25z" fill="#ffe48a"/>':i==3?'<path d="M0-25A25 25 0 0 0 0 25z" fill="#ffe48a"/>':''}</svg>`}
+
+// ---- 場景 ----
+const wall=(c,f,d)=>`<rect x="-1600" width="4000" height="360" fill="${c}"/><rect x="-1600" y="340" width="4000" height="20" fill="${d}"/><rect x="-1600" y="360" width="4000" height="140" fill="${f}"/>`;
+const door=c=>`<g data-h="door"><path d="M640 130h130v232H640z" fill="#fff"/><path d="M652 142h106v220H652z" fill="${c}"/><path d="M706 142h52v220h-34z" fill="#00000022"/><path d="M668 160h74v60h-74z" fill="#fff" opacity=".35"/><circle cx="740" cy="262" r="8" fill="#ffd65c"/><rect x="668" y="238" width="50" height="36" rx="6" fill="#2b1a3a"/><path d="M678 246v20M693 246v20M708 246v20" stroke="#ffd65c" stroke-width="7"/></g>`;
+const dog=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="4" cy="62" rx="52" ry="8" fill="#0000002e"/><path d="M-30 60q-6-46 26-48t38 48z" fill="#fff"/><path d="M12 14q24 8 22 46H18z" fill="#dcd3e4"/><path d="M34 40q22-4 18-26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="-8" cy="-8" r="26" fill="#fff"/><path d="M-32-18q-16 4-10 30 14 0 16-18zM14-20q18 2 14 30-14 2-18-16z" fill="#8a5a3c"/><circle cx="-17" cy="-10" r="3.6" fill="#2b1a3a"/><circle cx="1" cy="-10" r="3.6" fill="#2b1a3a"/><ellipse cx="-8" cy="-1" rx="6" ry="4.5" fill="#2b1a3a"/><path d="M-14 6q6 6 12 0" fill="none" stroke="#2b1a3a" stroke-width="2.6" stroke-linecap="round"/><path d="M-26 16h40v7h-40z" fill="#d9482b"/></g>`;
+const ART=[
+()=>wall('#f4b79c','#c97f56','#a8613c')+`<path d="M20 70h110v150H20z" fill="#fff"/><path d="M28 78h44v134H28zM78 78h44v134H78z" fill="#7a5a9c"/><path d="M28 150q30-22 44 0v62H28zM78 160q24-26 44-6v58H78z" fill="#5a3f7a"/>
+<g data-h="board"><path d="M170 60h300v150H170z" fill="#8a5230"/><path d="M180 70h280v130H180z" fill="#2f5f52"/><path d="M330 70h130v130h-80z" fill="#28524a"/><path d="M210 105h120M210 135h80" stroke="#f4efe2" stroke-width="6" stroke-linecap="round"/><circle cx="370" cy="150" r="13" fill="#e4614a"/><circle cx="405" cy="150" r="13" fill="#5b9be0"/><circle cx="440" cy="150" r="13" fill="#6cc08b"/><path d="M170 204h300v12H170z" fill="#6e3f22"/></g>
+<g data-h="clock">${S.g<3?'<circle cx="555" cy="92" r="42" fill="#2f6fc4"/><circle cx="555" cy="92" r="33" fill="#fff"/><path d="M555 92V70M555 92l16 10" stroke="#2b1a3a" stroke-width="6" stroke-linecap="round"/>':S.g==5?'<path d="M500 120h116L540 56z" fill="#2f6fc4"/><path d="M532 108h46l-30-26z" fill="#f4b79c"/>':S.g==6?'<path d="M506 56h104v72H506z" fill="#2f6fc4"/><path d="M522 76h72M522 92h50M522 108h62" stroke="#fff" stroke-width="6"/>':S.g==3?'<path d="M500 84h120v32H500z" fill="#ffe48a"/><path d="M512 84v14M526 84v10M540 84v14M554 84v10M568 84v14M582 84v10M596 84v14M610 84v10" stroke="#2b1a3a" stroke-width="3"/><path d="M506 56h84v18h-84z" fill="#2f6fc4"/><path d="M590 56l20 9-20 9z" fill="#f2c49b"/>':'<path d="M500 118a58 58 0 0 1 116 0z" fill="#2f6fc4"/><path d="M526 110a32 32 0 0 1 64 0z" fill="#f4b79c"/><path d="M558 62v10M524 78l7 7M592 78l-7 7" stroke="#fff" stroke-width="4"/>'}</g>
+<g data-h="pin"><path d="M500 160h120v90H500z" fill="#8a5230"/><path d="M508 168h104v74H508z" fill="#4aa878"/><path d="M518 178h32v26h-32zM564 184h36v30h-36zM526 212h26v20h-26z" fill="#fff"/><circle cx="534" cy="180" r="4" fill="#d9482b"/><circle cx="582" cy="186" r="4" fill="#d9482b"/></g>
+<path d="M70 300h190v16H70z" fill="#e8b765"/><path d="M84 316h12v86H84zM234 316h12v86h-12z" fill="#7a5a4a"/><path d="M330 300h190v16H330z" fill="#e8b765"/><path d="M344 316h12v86h-12zM494 316h12v86h-12z" fill="#7a5a4a"/>
+<g data-h="bag"><path d="M130 300v-46q0-32 40-32t40 32v46z" fill="#d6382e"/><path d="M178 222q32 2 32 32v46h-24z" fill="#a82820"/><path d="M154 224q0-18 16-18t16 18" fill="none" stroke="#8c1f18" stroke-width="7"/><path d="M144 262h52v28h-52z" fill="#f2695c"/><path d="M144 262h52" stroke="#ffd65c" stroke-width="5"/></g>`+door('#4a7fb0')+dog(580,376),
+()=>wall('#e8c987','#8f5b3a','#6e4228')+`<g data-h="shelf"><path d="M30 40h300v320H30z" fill="#7a4a2b"/>${[56,156,256].map((y,r)=>`<path d="M44 ${y}h272v86H44z" fill="#4f2d18"/>`+Array.from({length:11},(_,i)=>{const h=54+(i*7+r*13)%26;return`<rect x="${50+i*24}" y="${y+86-h}" width="${17+(i+r)%3*2}" height="${h}" fill="${['#d9482b','#4a7fb0','#ffd65c','#7a5a9c','#4aa878','#f4efe2'][(i*5+r)%6]}"/>`}).join('')).join('')}</g>
+<path d="M400 60h180v130H400z" fill="#fff"/><path d="M410 70h76v110h-76zM494 70h76v110h-76z" fill="#6a4a8c"/><circle cx="540" cy="100" r="15" fill="#fff0c2"/>
+<path d="M370 290h230v18H370z" fill="#a8613c"/><path d="M384 308h14v92h-14zM572 308h14v92h-14z" fill="#7a4a2b"/>
+<g data-h="lamp"><path d="M400 262h60l24 28H376z" fill="#fff0a8" opacity=".7"/><path d="M412 226h36l14 36h-64z" fill="#4aa878"/><path d="M434 226h14l14 36h-20z" fill="#33805a"/><path d="M427 262h6v24h-6zM410 284h40v7h-40z" fill="#2b1a3a"/></g>
+<g data-h="paper"><path d="M490 284l26-14 12 14zM526 288l20-22 22 18zM566 288l12-18 18 18z" fill="#fff"/><path d="M500 280l14-6M538 280l10-8" stroke="#66557a" stroke-width="3"/></g>`+door('#a34a3a')+dog(480,376),
+()=>wall('#9fd0dc','#5a7f8c','#416470')+`<g data-h="moon">${S.g==5?'<path d="M40 50h220v120H40z" fill="#2b1a3a"/><path d="M40 72a48 48 0 0 1 0 80z" fill="#ffc93c"/><circle cx="104" cy="110" r="7" fill="#c9c3cf"/><circle cx="136" cy="110" r="12" fill="#f2c49b"/><circle cx="178" cy="110" r="14" fill="#4a9fd0"/><circle cx="222" cy="110" r="10" fill="#d9482b"/>':S.g==6?'<path d="M40 50h220v120H40z" fill="#fff"/><circle cx="196" cy="86" r="18" fill="#ffd65c"/><path d="M90 124q-20-4-14-22 8-14 24-8 10-20 32-12 14 6 14 18 20 0 18 16-2 8-14 8z" fill="#a9c7e8"/><path d="M98 134l-6 18M122 134l-6 18M146 134l-6 18" stroke="#4a9fd0" stroke-width="6" stroke-linecap="round"/>':S.g==3?'<path d="M40 50h220v120H40z" fill="#fff"/><path d="M90 92h120v64H90z" fill="#4a9fd0"/><path d="M122 70h56v64h-56z" fill="#e6f4f8" stroke="#2b1a3a" stroke-width="4"/><path d="M130 76h40v14h-40z" fill="#f2c49b"/>':'<path d="M40 50h220v120H40z" fill="#ffd65c"/><path d="M70 100h120v12H70zM80 112h10v46H80zM172 112h10v46h-10z" fill="#8a5230"/><circle cx="112" cy="134" r="12" fill="#f2c49b"/><path d="M122 140q26-4 30 18h-46q4-10 16-18z" fill="#d9482b"/><path d="M206 80l14 16-14 14 16 18" fill="none" stroke="#d9482b" stroke-width="7"/>'}</g>
+<path d="M330 60h250v90H330z" fill="#fff"/><path d="M340 68h70v74h-70zM420 68h70v74h-70zM500 68h70v74h-70z" fill="#cfe6ea"/><path d="M356 142v-34l10-12v-14h12v14l10 12v34z" fill="#d9482b"/><circle cx="455" cy="118" r="22" fill="#4aa878"/><path d="M520 142v-50h30v50z" fill="#ffd65c"/>
+<path d="M30 270h570v20H30z" fill="#fff"/><path d="M40 290h550v110H40z" fill="#3f7686"/><path d="M330 290h260v110H330z" fill="#346474"/><path d="M60 306h110v80H60zM190 306h110v80H190zM350 306h100v80H350zM470 306h100v80H470z" fill="#5a98a8"/>
+<g data-h="wire">${S.g<3?'<path d="M66 236h54l18-10v40l-18-10H66z" fill="#d9482b"/><path d="M138 226h8v40h-8z" fill="#ffe14a"/><circle cx="222" cy="250" r="20" fill="#a8613c"/><circle cx="222" cy="220" r="17" fill="#a8613c"/><circle cx="208" cy="206" r="7" fill="#a8613c"/><circle cx="236" cy="206" r="7" fill="#a8613c"/><circle cx="216" cy="218" r="2.6" fill="#2b1a3a"/><circle cx="228" cy="218" r="2.6" fill="#2b1a3a"/>':S.g==5?'<path d="M120 270v-70q0-20 36-20t36 20v70z" fill="#fff" opacity=".6"/><path d="M144 226h24v44h-24z" fill="#ffe9c9"/><path d="M156 196q14 16 0 28-14-12 0-28z" fill="#e8843c"/><path d="M106 268h100v6H106z" fill="#8a8f94"/>':S.g==3?'<path d="M80 200h60v64q0 6-6 6H86q-6 0-6-6z" fill="#fff" opacity=".85"/><path d="M80 226h60v38q0 6-6 6H86q-6 0-6-6z" fill="#7cc4e4"/><circle cx="100" cy="242" r="4" fill="#fff"/><circle cx="120" cy="250" r="4" fill="#fff"/><path d="M160 236h42v34h-42zM214 236h42v34h-42z" fill="#fff"/><path d="M160 228h42v10h-42z" fill="#d9482b"/><path d="M214 228h42v10h-42z" fill="#4aa878"/>':`<path d="M80 262v-40h40M150 222h40M220 222h30v40" fill="none" stroke="#d6382e" stroke-width="6"/><rect x="62" y="240" width="60" height="30" rx="5" fill="#2b1a3a"/><path d="M106 240h16v30h-16z" fill="#ffd65c"/><circle cx="250" cy="222" r="24" fill="${S.done.includes('wire')?'#ffe14a':'#e6eef0'}"/><path d="M240 244h20v24h-20z" fill="#8a8f94"/>`}</g>
+<g data-h="sink">${S.g<3?'<path d="M400 226a62 62 0 0 1 108 0l-40 34h-28z" fill="#f2857a"/><path d="M454 258V196M454 258l-34-50M454 258l34-50" stroke="#fff" stroke-width="3"/><path d="M448 250h12v22h-12z" fill="#8a4a2b"/>':S.g>4?[['#d9482b',384],['#4a9fd0',432],['#ffd65c',480]].map(([c,x])=>`<path d="M${x} 206h38v60q0 4-4 4h-30q-4 0-4-4z" fill="#fff" opacity=".85"/><path d="M${x} 232h38v34q0 4-4 4h-30q-4 0-4-4z" fill="${S.g==5?'#c9e3ee':c}"/>${S.g==5?`<path d="M${x+12} 222h14M${x+19} 222v40" stroke="#66707a" stroke-width="5"/>`:''}`).join(''):S.g==3?'<path d="M380 262h150v14H380z" fill="#8a8f94"/><path d="M392 270h126v16H392z" fill="#4a7fb0"/><path d="M455 262v-40q0-14 22-14t22 18" fill="none" stroke="#8a8f94" stroke-width="9"/><path d="M398 240v-20a18 18 0 0 1 36 0v20h-12v-20a6 6 0 0 0-12 0v20z" fill="#d6382e"/><path d="M398 232h12v10h-12zM422 232h12v10h-12z" fill="#fff"/>':'<path d="M380 196h150v74H380z" fill="#cfe6ea"/><path d="M380 214h150v56H380z" fill="#4a9fd0"/><path d="M380 256h150v14H380z" fill="#8a5230"/><path d="M400 214q-14-18 4-24 4 10 0 24zM408 214q4-20 20-18-2 12-16 18z" fill="#4aa878"/><path d="M402 216v14M408 216v18" stroke="#fff" stroke-width="2"/><path d="M490 258v-70" stroke="#33805a" stroke-width="5"/><path d="M466 190q24-16 48 0-24 12-48 0z" fill="#33805a"/><path d="M478 180q12-26 24 0z" fill="#f2857a"/>'}</g>`+door('#4aa878')+dog(300,376)+(![1,2,4].includes(S.g)||S.done.includes('wire')?'':'<g pointer-events="none"><rect x="-1600" width="4000" height="500" fill="#1d1030" opacity=".66"/><circle cx="165" cy="235" r="112" fill="#ffe48a" opacity=".22"/></g>'),
+()=>wall('#a98bc4','#5b3a4a','#43283a')+`<path d="M40 40h200v150H40z" fill="#fff"/><path d="M50 50h86v130H50zM144 50h86v130h-86z" fill="#3d2354"/><circle cx="190" cy="86" r="17" fill="#fff0c2"/><path d="M30 34h30v170H30zM220 34h30v170h-30z" fill="#d9482b"/>
+<g data-h="map"><path d="M290 50h170v130H290z" fill="#8a5230"/><path d="M299 59h152v112H299z" fill="#f4efe2"/><path d="M310 70h50v36h-50zM380 70h60v26h-60zM310 124h36v36h-36zM392 116h48v44h-48z" fill="#4aa878"/><path d="M352 171v-58h32v-14" fill="none" stroke="#d9482b" stroke-width="5" stroke-dasharray="9 6"/></g>
+<g data-h="photo"><path d="M498 60h46v56h-46zM556 72h46v56h-46zM520 128h46v56h-46z" fill="#fff"/>${[[521,82],[579,94],[543,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#f2c49b"/><path d="M${x-12} ${y-3}q0-14 12-14t12 14z" fill="#2b1a3a"/><path d="M${x-15} ${y+27}q2-16 15-16t15 16z" fill="#4a7fb0"/>`).join('')}</g>
+<path d="M210 270h340v22H210z" fill="#8a4a2b"/><path d="M226 292h308v96H226z" fill="#7a3d22"/><path d="M400 292h134v96H400z" fill="#652f19"/><path d="M340 306h80v34h-80z" fill="#ffd65c"/><text x="380" y="331" text-anchor="middle" font-size="23" fill="#652f19" font-family="Huninn,sans-serif">校長</text><path d="M440 244h34v26h-34z" fill="#fff"/><path d="M474 250q14 0 12 10t-14 6" fill="none" stroke="#fff" stroke-width="5"/><path d="M450 236q-6-10 2-18M464 236q-6-10 2-18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M260 262h90v8h-90z" fill="#4a7fb0"/><path d="M268 252h76v10h-76z" fill="#ffd65c"/>
+<g data-h="safe"><path d="M50 260h130v120H50z" fill="#66707a"/><path d="M128 260h52v120h-72z" fill="#505a64"/><path d="M62 272h106v96H62z" fill="none" stroke="#c9d1d8" stroke-width="5"/><circle cx="115" cy="320" r="24" fill="#c9d1d8"/><path d="M115 300v40M95 320h40" stroke="#505a64" stroke-width="6"/></g>`+door('#8a4a2b')+dog(590,376)
+];
+const principal=`<g transform="translate(400 210)"><ellipse cx="0" cy="196" rx="90" ry="12" fill="#0000002e"/><path d="M-34 130h26v64h-26zM8 130h26v64H8z" fill="#2b1a3a"/><path d="M-62 146C-64 74-44 46 0 46s64 28 62 100z" fill="#4a7fb0"/><path d="M18 48c34 8 46 34 44 98H26z" fill="#38658f"/><path d="M-10 48h20l6 44-16 16-16-16z" fill="#fff"/><path d="M-6 54H6l5 34L0 98l-11-10z" fill="#d9482b"/><circle r="46" fill="#f2c49b"/><path d="M-46-2q-8-22 6-28l-2 26zM46-2q8-22-6-28l2 26z" fill="#c9c3cf"/><path d="M-17 14q17-14 34 0 4 10-17 8-21 2-17-8z" fill="#c9c3cf"/><g fill="#fff" stroke="#2b1a3a" stroke-width="4"><circle cx="-17" cy="-4" r="12"/><circle cx="17" cy="-4" r="12"/></g><circle cx="-16" cy="-3" r="4" fill="#2b1a3a"/><circle cx="16" cy="-3" r="4" fill="#2b1a3a"/><path d="M-10 27q10 10 20 0" fill="none" stroke="#7c1d1d" stroke-width="4" stroke-linecap="round"/><path d="M-50 90q-44-10-52-60M50 90q44-10 52-60" fill="none" stroke="#4a7fb0" stroke-width="20" stroke-linecap="round"/><circle cx="-103" cy="26" r="13" fill="#f2c49b"/><circle cx="103" cy="26" r="13" fill="#f2c49b"/></g>`;
+const party=()=>wall('#f6a07f','#b0563a','#8f3f28')+Array.from({length:15},(_,i)=>`<path d="M${-380+i*110} 30h70l-35 54z" fill="${['#ffd65c','#4a7fb0','#fff','#7a5a9c'][i%4]}"/>`).join('')+`<path d="M-1600 28h4000" stroke="#fff" stroke-width="5"/>`+principal+`<path d="M90 318h170v14H90z" fill="#fff"/><path d="M104 332h142v70H104z" fill="#d9482b"/><path d="M112 262h126v56H112z" fill="#fff"/><path d="M112 262h126v16q-10 14-21 0-10 14-21 0-10 14-21 0-10 14-21 0-10 14-21 0-10 14-21 0z" fill="#f2857a"/><path d="M134 218h82v44h-82z" fill="#ffe9c9"/><path d="M155 194h8v24h-8zM187 194h8v24h-8z" fill="#4a7fb0"/><path d="M159 176q10 12 0 18-10-6 0-18zM191 176q10 12 0 18-10-6 0-18z" fill="#ffd65c"/>`+[[600,150,'#4a7fb0'],[660,110,'#ffd65c'],[700,170,'#7a5a9c']].map(([x,y,c])=>`<path d="M${x} ${y+34}Q${x-10} 250 650 330" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="28" ry="34" fill="${c}"/><ellipse cx="${x-9}" cy="${y-12}" rx="6" ry="9" fill="#fff" opacity=".6"/>`).join('')+dog(620,376);
+function draw(){
+ const el=$('#scene');
+ el.innerHTML=ART[S.room]();
+ const sp=G.rooms[S.room].spots;
+ el.querySelectorAll('[data-h]').forEach(g=>{const id=g.dataset.h,s=sp.find(x=>x.id==id);g.setAttribute('role','button');g.setAttribute('tabindex',0);g.setAttribute('aria-label',s?s.n:'門');
+  if(s&&S.done.includes(id)){const b=g.getBBox();g.insertAdjacentHTML('beforeend',`<g transform="translate(${b.x+b.width-6} ${b.y+8})"><circle r="17" fill="#17714a"/><path d="M-8 0l6 6 10-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`)}
+  g.onclick=()=>open(id);g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();open(id)}}});
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ZW=/*ZW*/{"弟弟":"ㄉㄧˋ ˙ㄉㄧ","妹妹":"ㄇㄟˋ ˙ㄇㄟ","謝謝":"ㄒㄧㄝˋ ˙ㄒㄧㄝ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重來":"ㄔㄨㄥˊ ㄌㄞˊ","上數":"ㄕㄤˋ ㄕㄨˇ","回數":"ㄏㄨㄟˊ ㄕㄨˇ","數餅":"ㄕㄨˇ ㄅㄧㄥˇ","看看":"ㄎㄢˋ ˙ㄎㄢ","校長":"ㄒㄧㄠˋ ㄓㄤˇ","長得":"ㄓㄤˇ ˙ㄉㄜ","鴿子":"ㄍㄜ ˙ㄗ","不見了":"ㄅㄨˋ ㄐㄧㄢˋ ˙ㄌㄜ","同學":"ㄊㄨㄥˊ ㄒㄩㄝˊ","音樂":"ㄧㄣ ㄩㄝˋ","阿福":"ㄚ ㄈㄨˊ","椅子":"ㄧˇ ˙ㄗ","倒進":"ㄉㄠˋ ㄐㄧㄣˋ","數數":"ㄕㄨˇ ㄕㄨˇ","先數":"ㄒㄧㄢ ㄕㄨˇ","往後數":"ㄨㄤˇ ㄏㄡˋ ㄕㄨˇ","太太":"ㄊㄞˋ ˙ㄊㄞ","休息":"ㄒㄧㄡ ㄒㄧˊ","背背":"ㄅㄟˋ ㄅㄟˋ","東西":"ㄉㄨㄥ ˙ㄒㄧ","背面":"ㄅㄟˋ ㄇㄧㄢˋ"}/*ZW*/,ZC=/*ZC*/{"偵":"ㄓㄣ","探":"ㄊㄢˋ","集":"ㄐㄧˊ","合":"ㄏㄜˊ","聲":"ㄕㄥ","音":"ㄧㄣ","開":"ㄎㄞ","房":"ㄈㄤˊ","間":"ㄐㄧㄢ","分":"ㄈㄣ","之":"ㄓ","題":"ㄊㄧˊ","庫":"ㄎㄨˋ","國":"ㄍㄨㄛˊ","語":"ㄩˇ","重":"ㄓㄨㄥˋ","點":"ㄉㄧㄢˇ","依":"ㄧ","康":"ㄎㄤ","軒":"ㄒㄩㄢ","三":"ㄙㄢ","上":"ㄕㄤˋ","四":"ㄙˋ","各":"ㄍㄜˋ","課":"ㄎㄜˋ","的":"˙ㄉㄜ","形":"ㄒㄧㄥˊ","近":"ㄐㄧㄣˋ","字":"ㄗˋ","部":"ㄅㄨˋ","件":"ㄐㄧㄢˋ","首":"ㄕㄡˇ","與":"ㄩˇ","詞":"ㄘˊ","例":"ㄌㄧˋ","子":"˙ㄗ","和":"ㄏㄢˋ","謎":"ㄇㄧˊ","為":"ㄨㄟˋ","自":"ㄗˋ","編":"ㄅㄧㄢ","書":"ㄕㄨ","包":"ㄅㄠ","每":"ㄇㄟˇ","天":"ㄊㄧㄢ","背":"ㄅㄟ","去":"ㄑㄩˋ","學":"ㄒㄩㄝˊ","裡":"ㄌㄧˇ","面":"ㄇㄧㄢˋ","放":"ㄈㄤˋ","本":"ㄅㄣˇ","第":"ㄉㄧˋ","一":"ㄧ","個":"ㄍㄜˋ","可":"ㄎㄜˇ","以":"ㄧˇ","說":"ㄕㄨㄛ","看":"ㄎㄢˋ","二":"ㄦˋ","麵":"ㄇㄧㄢˋ","下":"ㄒㄧㄚˋ","雨":"ㄩˇ","掉":"ㄉㄧㄠˋ","好":"ㄏㄠˇ","多":"ㄉㄨㄛ","水":"ㄕㄨㄟˇ","要":"ㄧㄠˋ","拿":"ㄋㄚˊ","傘":"ㄙㄢˇ","相":"ㄒㄧㄤ","反":"ㄈㄢˇ","衣":"ㄧ","朋":"ㄆㄥˊ","友":"ㄧㄡˇ","你":"ㄋㄧˇ","起":"ㄑㄧˇ","玩":"ㄨㄢˊ","人":"ㄖㄣˊ","有":"ㄧㄡˇ","兩":"ㄌㄧㄤˇ","月":"ㄩㄝˋ","早":"ㄗㄠˇ","餐":"ㄘㄢ","床":"ㄔㄨㄤˊ","後":"ㄏㄡˋ","吃":"ㄔ","東":"ㄉㄨㄥ","西":"ㄒㄧ","安":"ㄢ","午":"ㄨˇ","亮":"ㄌㄧㄤˋ","晚":"ㄨㄢˇ","在":"ㄗㄞˋ","時":"ㄕˊ","候":"ㄏㄡˋ","圓":"ㄩㄢˊ","彎":"ㄨㄢ","餅":"ㄅㄧㄥˇ","漂":"ㄆㄧㄠˋ","狐":"ㄏㄨˊ","假":"ㄐㄧㄚˇ","虎":"ㄏㄨˇ","威":"ㄨㄟ","狸":"ㄌㄧˊ","走":"ㄗㄡˇ","老":"ㄌㄠˇ","前":"ㄑㄧㄢˊ","動":"ㄉㄨㄥˋ","物":"ㄨˋ","全":"ㄑㄩㄢˊ","都":"ㄉㄡ","嚇":"ㄒㄧㄚˋ","跑":"ㄆㄠˇ","了":"˙ㄌㄜ","比":"ㄅㄧˇ","喻":"ㄩˋ","借":"ㄐㄧㄝˋ","別":"ㄅㄧㄝˊ","力":"ㄌㄧˋ","量":"ㄌㄧㄤˋ","來":"ㄌㄞˊ","是":"ㄕˋ","虍":"ㄏㄨ","女":"ㄋㄩˇ","胸":"ㄒㄩㄥ","成":"ㄔㄥˊ","竹":"ㄓㄨˊ","畫":"ㄏㄨㄚˋ","家":"ㄐㄧㄚ","筆":"ㄅㄧˇ","心":"ㄒㄧㄣ","已":"ㄧˇ","經":"ㄐㄧㄥ","樣":"ㄧㄤˋ","做":"ㄗㄨㄛˋ","事":"ㄕˋ","把":"ㄅㄚˇ","握":"ㄨㄛˋ","肉":"ㄖㄡˋ","破":"ㄆㄛˋ","釜":"ㄈㄨˇ","沉":"ㄔㄣˊ","舟":"ㄓㄡ","過":"ㄍㄨㄛˋ","河":"ㄏㄜˊ","打":"ㄉㄚˇ","鍋":"ㄍㄨㄛ","弄":"ㄋㄨㄥˋ","船":"ㄔㄨㄢˊ","隻":"ㄓ","不":"ㄅㄨˋ","留":"ㄌㄧㄡˊ","退":"ㄊㄨㄟˋ","路":"ㄌㄨˋ","定":"ㄉㄧㄥˋ","決":"ㄐㄩㄝˊ","到":"ㄉㄠˋ","底":"ㄉㄧˇ","石":"ㄕˊ","金":"ㄐㄧㄣ","杯":"ㄅㄟ","弓":"ㄍㄨㄥ","蛇":"ㄕㄜˊ","影":"ㄧㄥˇ","映":"ㄧㄥˋ","酒":"ㄐㄧㄡˇ","當":"ㄉㄤ","得":"˙ㄉㄜ","生":"ㄕㄥ","病":"ㄅㄧㄥˋ","疑":"ㄧˊ","神":"ㄕㄣˊ","鬼":"ㄍㄨㄟˇ","己":"ㄐㄧˇ","木":"ㄇㄨˋ","彡":"ㄕㄢ","臥":"ㄨㄛˋ","薪":"ㄒㄧㄣ","嘗":"ㄔㄤˊ","膽":"ㄉㄢˇ","睡":"ㄕㄨㄟˋ","柴":"ㄔㄞˊ","草":"ㄘㄠˇ","苦":"ㄎㄨˇ","提":"ㄊㄧˊ","醒":"ㄒㄧㄥˇ","忘":"ㄨㄤˋ","失":"ㄕ","敗":"ㄅㄞˋ","刻":"ㄎㄜˋ","勵":"ㄌㄧˋ","艸":"ㄘㄠˇ","艹":"ㄘㄠˇ","霧":"ㄨˋ","花":"ㄏㄨㄚ","模":"ㄇㄛˊ","糊":"ㄏㄨˊ","清":"ㄑㄧㄥ","楚":"ㄔㄨˇ","馬":"ㄇㄚˇ","先":"ㄒㄧㄢ","衝":"ㄔㄨㄥ","最":"ㄗㄨㄟˋ","帶":"ㄉㄞˋ","頭":"ㄊㄡˊ","田":"ㄊㄧㄢˊ","手":"ㄕㄡˇ","忙":"ㄇㄤˊ","腳":"ㄐㄧㄠˇ","亂":"ㄌㄨㄢˋ","很":"ㄏㄣˇ","慌":"ㄏㄨㄤ","張":"ㄓㄤ","沒":"ㄇㄟˊ","條":"ㄊㄧㄠˊ","理":"ㄌㄧˇ","忄":"ㄒㄧㄣ","懷":"ㄏㄨㄞˊ","意":"ㄧˋ","藏":"ㄘㄤˊ","著":"˙ㄓㄜ","壞":"ㄏㄨㄞˋ","主":"ㄓㄨˇ","也":"ㄧㄝˇ","言":"ㄧㄢˊ","用":"ㄩㄥˋ","溫":"ㄨㄣ","客":"ㄎㄜˋ","氣":"ㄑㄧˋ","話":"ㄏㄨㄚˋ","對":"ㄉㄨㄟˋ","披":"ㄆㄧ","星":"ㄒㄧㄥ","戴":"ㄉㄞˋ","大":"ㄉㄚˋ","就":"ㄐㄧㄡˋ","出":"ㄔㄨ","門":"ㄇㄣˊ","才":"ㄘㄞˊ","回":"ㄏㄨㄟˊ","非":"ㄈㄟ","常":"ㄔㄤˊ","辛":"ㄒㄧㄣ","扌":"ㄕㄡˇ","日":"ㄖˋ","翻":"ㄈㄢ","山":"ㄕㄢ","越":"ㄩㄝˋ","嶺":"ㄌㄧㄥˇ","座":"ㄗㄨㄛˋ","又":"ㄧㄡˋ","途":"ㄊㄨˊ","羽":"ㄩˇ","千":"ㄑㄧㄢ","變":"ㄅㄧㄢˋ","萬":"ㄨㄢˋ","化":"ㄏㄨㄚˋ","停":"ㄊㄧㄥˊ","匕":"ㄅㄧˇ","知":"ㄓ","所":"ㄙㄨㄛˇ","措":"ㄘㄨㄛˋ","道":"ㄉㄠˋ","該":"ㄍㄞ","怎":"ㄗㄣˇ","麼":"˙ㄇㄜ","辦":"ㄅㄢˋ","矢":"ㄕˇ","跋":"ㄅㄚˊ","涉":"ㄕㄜˋ","渡":"ㄉㄨˋ","遙":"ㄧㄠˊ","遠":"ㄩㄢˇ","足":"ㄗㄨˊ","氵":"ㄕㄨㄟˇ","陽":"ㄧㄤˊ","太":"ㄊㄞˋ","橫":"ㄏㄥˊ","進":"ㄐㄧㄣˋ","入":"ㄖㄨˋ","長":"ㄔㄤˊ","像":"ㄒㄧㄤˋ","寫":"ㄒㄧㄝˇ","法":"ㄈㄚˇ","色":"ㄙㄜˋ","白":"ㄅㄞˊ","少":"ㄕㄠˇ","公":"ㄍㄨㄥ","園":"ㄩㄢˊ","種":"ㄓㄨㄥˇ","地":"ㄉㄧˋ","方":"ㄈㄤ","員":"ㄩㄢˊ","距":"ㄐㄩˋ","離":"ㄌㄧˊ","往":"ㄨㄤˇ","次":"ㄘˋ","風":"ㄈㄥ","吹":"ㄔㄨㄟ","口":"ㄎㄡˇ","旁":"ㄆㄤˊ","嘴":"ㄗㄨㄟˇ","巴":"ㄅㄚ","伴":"ㄅㄢˋ","陪":"ㄆㄟˊ","阝":"ㄈㄨˋ","左":"ㄗㄨㄛˇ","邊":"ㄅㄧㄢ","迫":"ㄆㄛˋ","急":"ㄐㄧˊ","待":"ㄉㄞˋ","及":"ㄐㄧˊ","思":"˙ㄙ","等":"ㄉㄥˇ","名":"ㄇㄧㄥˊ","列":"ㄌㄧㄝˋ","矛":"ㄇㄠˊ","茅":"ㄇㄠˊ","無":"ㄨˊ","投":"ㄊㄡˊ","靠":"ㄎㄠˋ","興":"ㄒㄧㄥˋ","高":"ㄍㄠ","彩":"ㄘㄞˇ","烈":"ㄌㄧㄝˋ","采":"ㄘㄞˇ","再":"ㄗㄞˋ","接":"ㄐㄧㄝ","厲":"ㄌㄧˋ","磨":"ㄇㄛˊ","加":"ㄐㄧㄚ","利":"ㄌㄧˋ","猛":"ㄇㄥˇ","川":"ㄔㄨㄢ","流":"ㄌㄧㄡˊ","習":"ㄒㄧˊ","息":"ㄒㄧˊ","止":"ㄓˇ","飲":"ㄧㄣˇ","科":"ㄎㄜ","料":"ㄌㄧㄠˋ","米":"ㄇㄧˇ","直":"ㄓˊ","植":"ㄓˊ","跟":"ㄍㄣ","樹":"ㄕㄨˋ","關":"ㄍㄨㄢ","補":"ㄅㄨˇ","魚":"ㄩˊ","捕":"ㄅㄨˇ","抓":"ㄓㄨㄚ","訪":"ㄈㄤˇ","防":"ㄈㄤˊ","拜":"ㄅㄞˋ","見":"ㄐㄧㄢˋ","夫":"ㄈㄨ","望":"ㄨㄤˋ","撇":"ㄆㄧㄝ","警":"ㄐㄧㄥˇ","驚":"ㄐㄧㄥ","受":"ㄕㄡˋ","幸":"ㄒㄧㄥˋ","熱":"ㄖㄜˋ","熟":"ㄕㄨˊ","角":"ㄐㄧㄠˇ","享":"ㄒㄧㄤˇ","郎":"ㄌㄤˊ","朗":"ㄌㄤˇ","右":"ㄧㄡˋ","光":"ㄍㄨㄤ","明":"ㄇㄧㄥˊ","塔":"ㄊㄚˇ","車":"ㄔㄜ","搭":"ㄉㄚ","作":"ㄗㄨㄛˋ","問":"ㄨㄣˋ","頁":"ㄧㄝˋ","鍾":"ㄓㄨㄥ","鐘":"ㄓㄨㄥ","童":"ㄊㄨㄥˊ","雲":"ㄩㄣˊ","空":"ㄎㄨㄥ","球":"ㄑㄧㄡˊ","附":"ㄈㄨˋ","單":"ㄉㄢ","位":"ㄨㄟˋ","拉":"ㄌㄚ","七":"ㄑㄧ","八":"ㄅㄚ","井":"ㄐㄧㄥˇ","蛙":"ㄨㄚ","亡":"ㄨㄤˊ","羊":"ㄧㄤˊ","牢":"ㄌㄠˊ","牛":"ㄋㄧㄡˊ","彈":"ㄉㄢˋ","琴":"ㄑㄧㄣˊ","五":"ㄨˇ","目":"ㄇㄨˋ","轉":"ㄓㄨㄢˇ","睛":"ㄐㄧㄥ","材":"ㄘㄞˊ","丈":"ㄓㄤˋ","線":"ㄒㄧㄢˋ","捉":"ㄓㄨㄛ","預":"ㄩˋ","察":"ㄔㄚˊ","福":"ㄈㄨˊ","悉":"ㄒㄧ","鬧":"ㄋㄠˋ","新":"ㄒㄧㄣ","配":"ㄆㄟˋ","堤":"ㄉㄧ","啊":"˙ㄚ","坐":"ㄗㄨㄛˋ","休":"ㄒㄧㄡ","林":"ㄌㄧㄣˊ","校":"ㄒㄧㄠˋ","森":"ㄙㄣ","果":"ㄍㄨㄛˇ","小":"ㄒㄧㄠˇ","尖":"ㄐㄧㄢ","美":"ㄇㄟˇ","鳥":"ㄋㄧㄠˇ","唱":"ㄔㄤˋ","歌":"ㄍㄜ","鳴":"ㄇㄧㄥˊ","叫":"ㄐㄧㄠˋ","信":"ㄒㄧㄣˋ","計":"ㄐㄧˋ","插":"ㄔㄚ","刃":"ㄖㄣˋ","還":"ㄏㄞˊ","撐":"ㄔㄥ","忍":"ㄖㄣˇ","志":"ㄓˋ","念":"ㄋㄧㄢˋ","禾":"ㄏㄜˊ","苗":"ㄇㄧㄠˊ","火":"ㄏㄨㄛˇ","農":"ㄋㄨㄥˊ","這":"ㄓㄜˋ","季":"ㄐㄧˋ","節":"ㄐㄧㄝˊ","收":"ㄕㄡ","割":"ㄍㄜ","秋":"ㄑㄧㄡ","愁":"ㄔㄡˊ","炊":"ㄔㄨㄟ","炒":"ㄔㄠˇ","躲":"ㄉㄨㄛˇ","耳":"ㄦˇ","朵":"ㄉㄨㄛˇ","什":"ㄕㄣˊ","消":"ㄒㄧㄠ","聞":"ㄨㄣˊ","悶":"ㄇㄣˋ","落":"ㄌㄚˋ","莫":"ㄇㄛˋ","貪":"ㄊㄢ","暮":"ㄇㄨˋ","墓":"ㄇㄨˋ","慕":"ㄇㄨˋ","募":"ㄇㄨˋ","被":"ㄅㄟˋ","皺":"ㄓㄡˋ","層":"ㄘㄥˊ","皮":"ㄆㄧˊ","波":"ㄅㄛ","坡":"ㄆㄛ","姓":"ㄒㄧㄥˋ","王":"ㄨㄤˊ","站":"ㄓㄢˋ","里":"ㄌㄧˇ","埋":"ㄇㄞˊ","鯉":"ㄌㄧˇ","臉":"ㄌㄧㄢˇ","發":"ㄈㄚ","怕":"ㄆㄚˋ","快":"ㄎㄨㄞˋ","情":"ㄑㄧㄥˊ","禺":"ㄩˊ","布":"ㄅㄨˋ","袋":"ㄉㄞˋ","戲":"ㄒㄧˋ","它":"ㄊㄚ","偶":"ㄡˇ","遇":"ㄩˋ","寓":"ㄩˋ","隅":"ㄩˊ","扁":"ㄅㄧㄢˇ","讀":"ㄉㄨˊ","文":"ㄨㄣˊ","章":"ㄓㄤ","會":"ㄏㄨㄟˋ","篇":"ㄆㄧㄢ","遍":"ㄅㄧㄢˋ","騙":"ㄆㄧㄢˋ","器":"ㄑㄧˋ","皿":"ㄇㄧㄣˇ","裝":"ㄓㄨㄤ","盆":"ㄆㄣˊ","盤":"ㄆㄢˊ","盛":"ㄕㄥˋ","盜":"ㄉㄠˋ","酉":"ㄧㄡˇ","酸":"ㄙㄨㄢ","皆":"ㄐㄧㄝ","偕":"ㄒㄧㄝˊ","楷":"ㄎㄞˇ","階":"ㄐㄧㄝ","諧":"ㄒㄧㄝˊ","辶":"ㄔㄨㄛˋ","中":"ㄓㄨㄥ","我":"ㄨㄛˇ","們":"ㄇㄣˊ","飯":"ㄈㄢˋ","教":"ㄐㄧㄠˋ","室":"ㄕˋ","倒":"ㄉㄠˋ","然":"ㄖㄢˊ","諸":"ㄓㄨ","葛":"ㄍㄜˊ","現":"ㄒㄧㄢˋ","敵":"ㄉㄧˊ","軍":"ㄐㄩㄣ","攻":"ㄍㄨㄥ","城":"ㄔㄥˊ","卻":"ㄑㄩㄝˋ","士":"ㄕˋ","兵":"ㄅㄧㄥ","他":"ㄊㄚ","令":"ㄌㄧㄥˋ","樓":"ㄌㄡˊ","司":"ㄙ","懿":"ㄧˋ","伏":"ㄈㄨˊ","危":"ㄨㄟˊ","機":"ㄐㄧ","解":"ㄐㄧㄝˇ","除":"ㄔㄨˊ","慶":"ㄑㄧㄥˋ","費":"ㄈㄟˋ","夠":"ㄍㄡˋ","省":"ㄕㄥˇ","錢":"ㄑㄧㄢˊ","試":"ㄕˋ","十":"ㄕˊ","幾":"ㄐㄧˇ","終":"ㄓㄨㄥ","於":"ㄩˊ","滿":"ㄇㄢˇ","味":"ㄨㄟˋ","只":"ㄓˇ","剩":"ㄕㄥˋ","步":"ㄅㄨˋ","品":"ㄆㄧㄣˇ","粉":"ㄈㄣˇ","雞":"ㄐㄧ","蛋":"ㄉㄢˋ","碗":"ㄨㄢˇ","攪":"ㄐㄧㄠˇ","拌":"ㄅㄢˋ","均":"ㄐㄩㄣ","勻":"ㄩㄣˊ","送":"ㄙㄨㄥˋ","烤":"ㄎㄠˇ","箱":"ㄒㄧㄤ","香":"ㄒㄧㄤ","噴":"ㄆㄣ","悄":"ㄑㄧㄠ","晨":"ㄔㄣˊ","同":"ㄊㄨㄥˊ","營":"ㄧㄥˊ","養":"ㄧㄤˇ","抱":"ㄅㄠˋ","泥":"ㄋㄧˊ","土":"ㄊㄨˇ","澆":"ㄐㄧㄠ","期":"ㄑㄧˊ","冒":"ㄇㄠˋ","綠":"ㄌㄩˋ","芽":"ㄧㄚˊ","體":"ㄊㄧˇ","育":"ㄩˋ","館":"ㄍㄨㄢˇ","廚":"ㄔㄨˊ","樂":"ㄌㄜˋ","電":"ㄉㄧㄢˋ","腦":"ㄋㄠˇ","保":"ㄅㄠˇ","健":"ㄐㄧㄢˋ","狀":"ㄓㄨㄤˋ","態":"ㄊㄞˋ","產":"ㄔㄢˇ","局":"ㄐㄩˊ","毫":"ㄏㄠˊ","積":"ㄐㄧ","數":"ㄕㄨˋ","度":"ㄉㄨˋ","整":"ㄓㄥˇ","則":"ㄗㄜˊ","藍":"ㄌㄢˊ","鉛":"ㄑㄧㄢ","尺":"ㄔˇ","尾":"ㄨㄟˇ","端":"ㄉㄨㄢ","格":"ㄍㄜˊ","從":"ㄘㄨㄥˊ","始":"ㄕˇ","告":"ㄍㄠˋ","欄":"ㄌㄢˊ","塗":"ㄊㄨˊ","平":"ㄆㄧㄥˊ","排":"ㄆㄞˊ","圖":"ㄊㄨˊ","共":"ㄍㄨㄥˋ","或":"ㄏㄨㄛˋ","算":"ㄙㄨㄢˋ","紅":"ㄏㄨㄥˊ","枝":"ㄓ","盒":"ㄏㄜˊ","紙":"ㄓˇ","準":"ㄓㄨㄣˇ","夾":"ㄐㄧㄚ","那":"ㄋㄚˋ","釘":"ㄉㄧㄥ","式":"ㄕˋ","哪":"ㄋㄚˇ","乘":"ㄔㄥˊ","減":"ㄐㄧㄢˇ","短":"ㄉㄨㄢˇ","針":"ㄓㄣ","指":"ㄓˇ","住":"ㄓㄨˋ","備":"ㄅㄟˋ","因":"ㄧㄣ","母":"ㄇㄨˇ","找":"ㄓㄠˇ","能":"ㄋㄥˊ","選":"ㄒㄩㄢˇ","海":"ㄏㄞˇ","報":"ㄅㄠˋ","通":"ㄊㄨㄥ","狗":"ㄍㄡˇ","阿":"ㄚ","索":"ㄙㄨㄛˇ","廣":"ㄍㄨㄤˇ","播":"ㄅㄛ","半":"ㄅㄢˋ","喀":"ㄎㄚ","鎖":"ㄙㄨㄛˇ","黑":"ㄏㄟ","板":"ㄅㄢˇ","順":"ㄕㄨㄣˋ","序":"ㄒㄩˋ","顏":"ㄧㄢˊ","應":"ㄧㄥ","代":"ㄉㄞˋ","表":"ㄅㄧㄠˇ","想":"ㄒㄧㄤˇ","桌":"ㄓㄨㄛ","糟":"ㄗㄠ","撕":"ㄙ","碎":"ㄙㄨㄟˋ","架":"ㄐㄧㄚˋ","其":"ㄑㄧˊ","錯":"ㄘㄨㄛˋ","抽":"ㄔㄡ","唸":"ㄋㄧㄢˋ","注":"ㄓㄨˋ","偏":"ㄆㄧㄢ","正":"ㄓㄥˋ","確":"ㄑㄩㄝˋ","卡":"ㄎㄚˇ","片":"ㄆㄧㄢˋ","照":"ㄓㄠˋ","示":"ㄕˋ","拼":"ㄆㄧㄣ","檯":"ㄊㄞˊ","燈":"ㄉㄥ","猜":"ㄘㄞ","答":"ㄉㄚˊ","案":"ㄢˋ","壓":"ㄧㄚ","記":"ㄐㄧˋ","另":"ㄌㄧㄥˋ","外":"ㄨㄞˋ","鐵":"ㄊㄧㄝˇ","迴":"ㄏㄨㄟˊ","紋":"ㄨㄣˊ","罐":"ㄍㄨㄢˋ","橡":"ㄒㄧㄤˋ","擦":"ㄘㄚ","鋁":"ㄌㄩˇ","銅":"ㄊㄨㄥˊ","玻":"ㄅㄛ","璃":"ㄌㄧˊ","珠":"ㄓㄨ","筷":"ㄎㄨㄞˋ","塑":"ㄙㄨˋ","膠":"ㄐㄧㄠ","食":"ㄕˊ","鹽":"ㄧㄢˊ","砂":"ㄕㄚ","糖":"ㄊㄤˊ","冰":"ㄅㄧㄥ","沙":"ㄕㄚ","胡":"ㄏㄨˊ","椒":"ㄐㄧㄠ","豆":"ㄉㄡˋ","蓮":"ㄌㄧㄢˊ","萍":"ㄆㄧㄥˊ","青":"ㄑㄧㄥ","荷":"ㄏㄜˊ","蒲":"ㄆㄨˊ","蘊":"ㄩㄣˋ","臺":"ㄊㄞˊ","灣":"ㄨㄢ","蓬":"ㄆㄥˊ","燒":"ㄕㄠ","震":"ㄓㄣˋ","趴":"ㄆㄚ","護":"ㄏㄨˋ","搖":"ㄧㄠˊ","聽":"ㄊㄧㄥ","師":"ㄕ","讓":"ㄖㄤˋ","身":"ㄕㄣ","低":"ㄉㄧ","跌":"ㄉㄧㄝˊ","筒":"ㄊㄨㄥˇ","扇":"ㄕㄢˋ","暗":"ㄢˋ","熊":"ㄒㄩㄥˊ","牆":"ㄑㄧㄤˊ","擋":"ㄉㄤˇ","搧":"ㄕㄢ","些":"ㄒㄧㄝ","輕":"ㄑㄧㄥ","毛":"ㄇㄠˊ","葉":"ㄧㄝˋ","椅":"ㄧˇ","壺":"ㄏㄨˊ","貼":"ㄊㄧㄝ","蠟":"ㄌㄚˋ","燭":"ㄓㄨˊ","煙":"ㄧㄢ","擺":"ㄅㄞˇ","剛":"ㄍㄤ","完":"ㄨㄢˊ","實":"ㄕˊ","驗":"ㄧㄢˋ","燃":"ㄖㄢˊ","蓋":"ㄍㄞˋ","兒":"ㄦˊ","熄":"ㄒㄧ","氧":"ㄧㄤˇ","需":"ㄒㄩ","助":"ㄓㄨˋ","幫":"ㄅㄤ","露":"ㄌㄨˋ","鏽":"ㄒㄧㄡˋ","而":"ㄦˊ","更":"ㄍㄥˋ","容":"ㄖㄨㄥˊ","易":"ㄧˋ","碰":"ㄆㄥˋ","隔":"ㄍㄜˊ","持":"ㄔˊ","乾":"ㄑㄧㄢˊ","燥":"ㄗㄠˋ","功":"ㄍㄨㄥ","油":"ㄧㄡˊ","漆":"ㄑㄧ","處":"ㄔㄨˋ","抹":"ㄇㄛˇ","泡":"ㄆㄠˋ","淋":"ㄌㄧㄣˊ","醋":"ㄘㄨˋ","潮":"ㄔㄠˊ","溼":"ㄕ","沾":"ㄓㄢ","丟":"ㄉㄧㄡ","系":"ㄒㄧˋ","顆":"ㄎㄜ","行":"ㄒㄧㄥˊ","括":"ㄎㄨㄛˋ","號":"ㄏㄠˋ","繞":"ㄖㄠˋ","磁":"ㄘˊ","溶":"ㄖㄨㄥˊ","液":"ㄧㄝˋ","強":"ㄑㄧㄤˊ","弱":"ㄖㄨㄛˋ","圈":"ㄑㄩㄢ","軸":"ㄓㄡˊ","響":"ㄒㄧㄤˇ","適":"ㄕˋ","吸":"ㄒㄧ","增":"ㄗㄥ","串":"ㄔㄨㄢˋ","聯":"ㄌㄧㄢˊ","池":"ㄔˊ","換":"ㄏㄨㄢˋ","棒":"ㄅㄤˋ","蕊":"ㄖㄨㄟˇ","性":"ㄒㄧㄥˋ","喝":"ㄏㄜ","調":"ㄉㄧㄠˋ","檸":"ㄋㄧㄥˊ","檬":"ㄇㄥˊ","汁":"ㄓ","汽":"ㄑㄧˋ","蘇":"ㄙㄨ","肥":"ㄈㄟˊ","皂":"ㄗㄠˋ","灰":"ㄏㄨㄟ","蒸":"ㄓㄥ","升":"ㄕㄥ","冷":"ㄌㄥˇ","凝":"ㄋㄧㄥˊ","結":"ㄐㄧㄝˊ","滴":"ㄉㄧ","許":"ㄒㄩˇ","聚":"ㄐㄩˋ","由":"ㄧㄡˊ","取":"ㄑㄩˇ","鹹":"ㄒㄧㄢˊ","甜":"ㄊㄧㄢˊ","槽":"ㄘㄠˊ","屬":"ㄕㄨˇ","含":"ㄏㄢˊ","衛":"ㄨㄟˋ","塞":"ㄙㄞ","朝":"ㄔㄠˊ","占":"ㄓㄢˋ","乎":"ㄏㄨ","吧":"˙ㄅㄚ","缺":"ㄑㄩㄝ","箔":"ㄅㄛˊ","缸":"ㄍㄤ","撈":"ㄌㄠ","浮":"ㄈㄨˊ","根":"ㄍㄣ","固":"ㄍㄨˋ","喔":"ㄛ","災":"ㄗㄞ","頸":"ㄐㄧㄥˇ","緊":"ㄐㄧㄣˇ","穩":"ㄨㄣˇ","晃":"ㄏㄨㄤˇ","訣":"ㄐㄩㄝˊ","掩":"ㄧㄢˇ","華":"ㄏㄨㄚˊ","茶":"ㄔㄚˊ","險":"ㄒㄧㄢˇ","按":"ㄢˋ","鈕":"ㄋㄧㄡˇ","較":"ㄐㄧㄠˋ","百":"ㄅㄞˇ","薩":"ㄙㄚˋ","份":"ㄈㄣˋ","如":"ㄖㄨˊ","鑰":"ㄧㄠˋ","匙":"˙ㄕ","任":"ㄖㄣˋ","何":"ㄏㄜˊ","但":"ㄉㄢˋ","錄":"ㄌㄨˋ","向":"ㄒㄧㄤˋ","北":"ㄅㄟˇ","南":"ㄋㄢˊ","段":"ㄉㄨㄢˋ","句":"ㄐㄩˋ","真":"ㄓㄣ","證":"ㄓㄥˋ","傑":"ㄐㄧㄝˊ","呢":"˙ㄋㄜ","怪":"ㄍㄨㄞˋ","謊":"ㄏㄨㄤˇ","場":"ㄔㄤˇ","景":"ㄐㄧㄥˇ","查":"ㄔㄚˊ","嚓":"ㄔㄚ","誰":"ㄕㄨㄟˊ","檢":"ㄐㄧㄢˇ","操":"ㄘㄠ","禮":"ㄌㄧˇ","堂":"ㄊㄤˊ","棚":"ㄆㄥˊ","哎":"ㄞ","呀":"˙ㄧㄚ","原":"ㄩㄢˊ","喜":"ㄒㄧˇ","派":"ㄆㄞˋ","糕":"ㄍㄠ","塊":"ㄎㄨㄞˋ","給":"ㄍㄟˇ","頒":"ㄅㄢ","稱":"ㄔㄥ","傳":"ㄔㄨㄢˊ","奇":"ㄑㄧˊ","血":"ㄒㄩㄝˋ","秒":"ㄇㄧㄠˇ","闖":"ㄔㄨㄤˇ","感":"ㄍㄢˇ","繼":"ㄐㄧˋ","續":"ㄒㄩˋ","年":"ㄋㄧㄢˊ","級":"ㄐㄧˊ","認":"ㄖㄣˋ","典":"ㄉㄧㄢˇ","故":"ㄍㄨˋ","六":"ㄌㄧㄡˋ","參":"ㄘㄢ","考":"ㄎㄠˇ","版":"ㄅㄢˇ","元":"ㄩㄢˊ","隨":"ㄙㄨㄟˊ","台":"ㄊㄞˊ","置":"ㄓˋ","鬆":"ㄙㄨㄥ"}/*ZC*/;
+const rt=z=>{const t=/[ˊˇˋ]$/.test(z)?z.slice(-1):'',l=z[0]=='˙',b=z.replace(/[˙ˊˇˋ]/g,'');return`<rt><i>${l?'<u>˙</u>':''}${[...b].map(c=>`<span>${c}</span>`).join('')}</i>${t?`<u>${t}</u>`:''}</rt>`};
+let ZY=false;
+function zy(el,f){
+ document.body.classList.toggle('z',ZY);if(!ZY&&!f)return;
+ const w=document.createTreeWalker(el,4),a=[];while(w.nextNode())if(!w.currentNode.parentNode.closest('ruby,svg,.map'))a.push(w.currentNode);
+ for(const n of a){const t=n.data;if(!/[\u4e00-\u9fff]/.test(t))continue;let h='';
+  for(let i=0;i<t.length;){const k=[4,3,2].map(l=>t.slice(i,i+l)).find(x=>ZW[x]);const c=k||t[i],z=k?ZW[k].split(' '):[ZC[c]];[...c].forEach((ch,j)=>h+=z[j]?`<ruby>${ch}${rt(z[j])}</ruby>`:esc(ch));i+=c.length}
+  if(!h.includes('<ruby'))continue;
+  const b=document.createElement('span');b.innerHTML=h;n.replaceWith(...b.childNodes)}
+}
+new MutationObserver(()=>zy(ui)).observe(ui,{childList:true,subtree:true,characterData:true});
+function hud(){$('#where').textContent=S.on?`第 ${S.room+1} 間，共 4 間`:'偵探集合';$('#hc').textContent=S.on?`提示 ${S.hints} 次`:'';$('#mute').textContent='聲音：'+(sound?'開':'關');zy($('#hud'))}
+setInterval(()=>{if(S.on&&!document.hidden){S.sec++;if(S.sec%10==0)save()}},1000);
+
+// ---- 房間畫面 ----
+const notes=()=>{const l=G.rooms[S.room].spots.filter(s=>S.done.includes(s.id));return`<div class="note"><b>偵探筆記本</b>${l.length?`<ul>${l.map(s=>`<li>${s.note}</li>`).join('')}</ul>`:'<p>還沒有線索。點房間裡的東西開始調查吧！</p>'}</div>`};
+function room(){
+ cur=null;hud();draw();const r=G.rooms[S.room];
+ ui.innerHTML=`<h2>${r.name}</h2><p>${r.intro}</p><div class="spots">${r.spots.map(s=>`<button data-o="${s.id}" class="${S.done.includes(s.id)?'done':''}">${S.done.includes(s.id)?'✓ ':''}${s.n}</button>`).join('')}<button class="door" data-o="door">${S.room==3?'去找校長':'打開門鎖'}</button></div>${notes()}<div class="row"><button id="hm">回首頁</button></div>`;
+ $$('[data-o]').forEach(b=>b.onclick=()=>open(b.dataset.o));$('#hm').onclick=home;
+}
+function say(t,c=''){const m=$('#msg');m.hidden=false;m.className='msg '+c;m.innerHTML=t}
+function open(id){
+ const r=G.rooms[S.room],isDoor=id=='door',z=isDoor?r.door:r.spots.find(s=>s.id==id);cur=id;beep(560);
+ const lack=r.spots.filter(s=>!S.done.includes(s.id)).length;
+ if(isDoor&&lack){room();$('.note').insertAdjacentHTML('beforebegin',`<div class="msg" role="status">阿福搖搖頭：還有 ${lack} 個地方沒有調查完喔！</div>`);return}
+ const was=S.done.includes(id);
+ if(z.t=='clue'&&!was){S.done.push(id);save();draw();beep(660,880)}
+ const solved=was&&z.t!='clue';
+ ui.innerHTML=`<h2>${isDoor?(S.room==3?'校長在哪裡？':'門鎖'):z.n}</h2>${z.t=='clue'?z.html:`<p>${z.q}</p><div id="work"></div>`}<div class="msg" id="msg" hidden role="status"></div><div class="row"><button id="bk">${z.t=='clue'?'記下來，回房間':'回房間'}</button>${z.h&&!solved?'<button id="hp">問阿福（提示）</button>':''}</div>${isDoor?notes():''}`;
+ $('#bk').onclick=room;
+ if(z.t=='clue')return;
+ if(solved){$('#work').remove();say(z.win+'<br>'+z.note,'ok');return}
+ let lvl=0,miss=0;
+ const hint=()=>{if(lvl<z.h.length){lvl++;S.hints++;save();hud()}say('阿福說：'+z.h[lvl-1],'tip');beep(700,600)};
+ $('#hp').onclick=hint;
+ const no=t=>{miss++;beep(250,200);say(t+(miss>=3&&lvl<2?'<br>要不要問問阿福？':''))};
+ const yes=()=>{
+  beep(660,880,1100);$('#work').style.pointerEvents='none';$('#hp').remove();
+  if(isDoor){$('#bk').remove();
+   if(S.room==3)return end();
+   S.room++;S.done=[];save();say('喀嚓！門開了！','ok');$('.row').innerHTML='<button class="go" id="nx">走進下一間</button>';$('#nx').onclick=()=>{room();scrollTo(0,0)};$('#nx').focus();return}
+  S.done.push(id);save();draw();say(z.win+'<br>記進筆記本：'+z.note,'ok');$('#bk').className='go';$('#bk').focus();
+ };
+ ({one,order,multi,circuit,wheel,map})[z.t]($('#work'),z,yes,no,isDoor);
+}
+function one(w,z,yes,no,door){
+ w.innerHTML=`<div class="opts">${z.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div>`;
+ w.querySelectorAll('button').forEach(b=>b.onclick=()=>z.o[b.dataset.i]==z.ans?yes():no(door?`${z.o[b.dataset.i]}裡面空空的，沒有人。再想想誰說了真話。`:`「${z.o[b.dataset.i]}」不是喔，再找找看。`));
+}
+function order(w,z,yes,no){
+ let seq=[];const inline=z.moon||String(z.o[0][1]).includes('fr');
+ w.innerHTML=`<div class="${inline?'opts':'list'}">${z.o.map((o,i)=>`<button data-i="${i}" aria-pressed="false">${inline?`${o[1]} <span class="no" style="display:inline-grid;vertical-align:middle">　</span>`:`<span class="no"></span><span>${o[1]}</span>`}</button>`).join('')}</div>`;
+ const bs=[...w.querySelectorAll('button')],show=()=>bs.forEach((b,i)=>{const p=seq.indexOf(i);b.setAttribute('aria-pressed',p>=0);b.querySelector('.no').textContent=p<0?'':p+1});
+ show();
+ bs.forEach((b,i)=>b.onclick=()=>{const p=seq.indexOf(i);p>=0?seq.splice(p,1):seq.push(i);beep(500+seq.length*60);show();
+  if(seq.length==z.ans.length){const v=seq.map(j=>z.o[j][0]);let k=0;while(k<v.length&&v[k]==z.ans[k])k++;if(k==v.length)yes();else{no(k?`前面 ${k} 個對了，後面再想想。`:'第一個就不對喔，再想想。');seq=seq.slice(0,k);show()}}});
+}
+function multi(w,z,yes,no){
+ const on=new Set();
+ w.innerHTML=`<div class="opts">${z.o.map((o,i)=>`<button data-i="${i}" aria-pressed="false">${o}</button>`).join('')}</div><button class="go" id="ck">${z.go}</button>`;
+ w.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=z.o[b.dataset.i];on.has(o)?on.delete(o):on.add(o);b.setAttribute('aria-pressed',on.has(o));beep(560)});
+ $('#ck').onclick=()=>{if(!on.size)return say('先選幾樣東西吧。');const bad=[...on].filter(o=>!z.ans.includes(o));bad.length?no(bad[0]+z.bad):on.size<z.ans.length?no(z.few):yes()};
+}
+function circuit(w,z,yes,no){
+ let gap=[null,null];
+ const show=lit=>{w.innerHTML=`<svg class="fig" style="width:min(360px,86vw)" viewBox="0 0 360 170" role="img" aria-label="電路圖"><path d="M60 130V40h40M170 40h30M270 40h40v60M310 130H90" fill="none" stroke="#d6382e" stroke-width="6"/><rect x="30" y="112" width="74" height="36" rx="6" fill="#2b1a3a"/><path d="M84 112h20v36H84z" fill="#ffd65c"/>${lit?'<circle cx="310" cy="96" r="48" fill="#ffe14a" opacity=".4"/>':''}<circle cx="310" cy="96" r="28" fill="${lit?'#ffe14a':'#dfe6ea'}"/><path d="M300 104l5-14 5 10 5-10 5 14" fill="none" stroke="#2b1a3a" stroke-width="3"/><path d="M299 122h22v18h-22z" fill="#8a8f94"/>${[100,200].map((x,i)=>`<rect x="${x}" y="22" width="70" height="36" rx="8" fill="${gap[i]?'#fff3c4':'#fff'}" stroke="#66557a" stroke-width="3" ${gap[i]?'':'stroke-dasharray="7 5"'}/><text x="${x+35}" y="46" text-anchor="middle" font-size="17" fill="#2b1a3a">${gap[i]||'缺口'}</text>`).join('')}</svg><div class="opts">${z.o.map(o=>`<button data-m="${o}" aria-pressed="${gap.includes(o)}">${o}</button>`).join('')}</div><button class="go" id="ck">打開開關</button>`;
+  w.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const o=b.dataset.m,i=gap.indexOf(o);if(i>=0)gap[i]=null;else{const e=gap.indexOf(null);if(e<0)return say('缺口滿了。再點一次放上去的東西，就能拿下來。');gap[e]=o}beep(560);show()});
+  $('#ck').onclick=()=>{if(gap.includes(null))return say('兩個缺口都要補起來才行。');const bad=gap.filter(o=>!z.ans.includes(o));if(bad.length)return no('燈沒有亮。有東西不讓電通過！');show(true);yes()}};
+ show();
+}
+function wheel(w,z,yes,no){
+ const v=z.ans.map(()=>0);
+ w.innerHTML=`<div class="wheels">${v.map((_,i)=>`<div><button data-w="${i}" data-d="-1" aria-label="第 ${i+1} 個轉盤往上">▲</button><output>${z.set[i][0]}</output><button data-w="${i}" data-d="1" aria-label="第 ${i+1} 個轉盤往下">▼</button></div>`).join('')}</div><div style="text-align:center"><button class="go" id="ck">轉動門把</button></div>`;
+ const outs=w.querySelectorAll('output');
+ // 數字轉盤：▲ 是加一
+ w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w,n=z.set[i].length,d=-b.dataset.d;v[i]=(v[i]+d+n)%n;outs[i].textContent=z.set[i][v[i]];beep(440+v[i]*30)});
+ $('#ck').onclick=()=>v.every((x,i)=>z.set[i][x]==z.ans[i])?yes():no('門沒有開。看看筆記本，再檢查一次。');
+}
+function map(w,z,yes,no){
+ const mark={2:'操場',9:'禮堂',12:'花園',22:'水池',33:'車棚'};
+ w.innerHTML=`${S.g<3?'':'<p style="text-align:center;margin:0">北 ▲</p>'}<div class="map">${Array.from({length:35},(_,i)=>i==31?'<button class="gate" disabled>校門</button>':`<button data-c="${i}" aria-label="第 ${Math.floor(i/7)+1} 排第 ${i%7+1} 格${mark[i]||''}">${mark[i]||''}</button>`).join('')}</div><p class="small" style="text-align:center">${S.g<3?'':'左邊是西，右邊是東，下面是南'}</p>`;
+ w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{w.querySelectorAll('[aria-pressed]').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed',true);+b.dataset.c==z.ans?yes():no('這一格什麼都沒有。從校門重新走一次吧。')});
+}
+
+// ---- 結局、首頁 ----
+function end(){
+ const h=S.hints,t=S.sec;$('#scene').innerHTML=party();S.on=false;S.done=[];S.room=0;save();hud();$('#where').textContent='破案了！';
+ ui.innerHTML=`<h1>找到校長了！</h1><p>「哎呀，被你找到了！」原來校長躲在<b>${G.Y}</b>準備校慶的驚喜派對，烤好蛋糕才發現，門把壞掉出不來。</p><p>他把第一塊蛋糕送給你，還頒給你一個稱號：</p><p class="big"><b>${h==0?'傳奇偵探':h<=4?'名偵探':'熱血偵探'}</b></p><p>花了 ${Math.floor(t/60)} 分 ${t%60} 秒，用了 ${h} 次提示。</p><div class="row"><button class="go" id="ag">再玩一次（題目會換）</button><button id="hm">回首頁</button></div>`;
+ $('#ag').onclick=()=>start(S.g);$('#hm').onclick=home;scrollTo(0,0);beep(520,660,780,1040);
+}
+function start(g){susp=false;ZY=g==1;S={on:true,seed:Math.floor(Math.random()*1e9),g,room:0,done:[],hints:0,sec:0};G=gen(S.seed,g);save();room();scrollTo(0,0)}
+function home(){
+ save();ZY=false;const going=susp=S.on;$('#scene').innerHTML=wall('#3d2354','#291638','#5a3f7a')+`<circle cx="690" cy="70" r="34" fill="#fff0c2"/><path d="M120 150h560v212H120z" fill="#e8a07c"/><path d="M430 150h250v212H430z" fill="#d18560"/><path d="M100 130h600v24H100z" fill="#a8482f"/><path d="M320 80h160v282H320z" fill="#f2b896"/><path d="M400 80h80v282h-80z" fill="#de9a74"/><path d="M304 84l96-60 96 60z" fill="#a8482f"/><circle cx="400" cy="124" r="25" fill="#fff"/><path d="M400 124v-15M400 124l10 7" stroke="#2b1a3a" stroke-width="5" stroke-linecap="round"/>${[150,235,505,590].map((x,i)=>[180,262].map((y,j)=>`<path d="M${x} ${y}h60v56h-60z" fill="${i==2&&j==0?'#ffe14a':'#4a2f66'}"/><path d="M${x+28} ${y}h5v56h-5z" fill="#fff"/>`).join('')).join('')}<path d="M524 236q0-28 13-28t13 28z" fill="#2b1a3a"/><circle cx="537" cy="201" r="10" fill="#2b1a3a"/><path d="M362 262h76v100h-76z" fill="#5a2f1c"/><path d="M398 262h4v100h-4z" fill="#2b1a3a"/>`+dog(270,376);
+ S.on=false;hud();S.on=false;
+ ui.innerHTML=`<h1>消失的校長</h1><p>校長不見了！和校狗阿福闖過四個房間，用數學、國語、自然和方向感解開門鎖，把校長找出來。</p>${going?'<div class="row"><button class="go" id="ct">繼續上次的案件</button></div>':''}<div class="lv">${[['低年級',1,2,'加減、認字、影子和風'],['中年級',3,4,'乘除、形近字、自然實驗'],['高年級',5,6,'因數、分數除法、成語典故']].map(([n,a,b,d],i)=>`<div id="lv${i}"><b>${n}</b><span>${d}</span><button data-g="${a}">${'一二三四五六'[a-1]}年級</button><button data-g="${b}">${'一二三四五六'[b-1]}年級</button></div>`).join('')}</div><p><a href="index.html" style="color:inherit;display:inline-block;padding:10px 0">回遊戲館</a></p><p class="small">題目參考康軒版上學期的單元。一年級有注音。可以隨時離開，下次用同一台裝置打開會接著玩。準備一張紙和筆，算起來更輕鬆。</p>`;
+ zy($('#lv0'),true);
+ if(going)$('#ct').onclick=()=>{susp=false;ZY=S.g==1;S.on=true;G=gen(S.seed,S.g);room()};
+ $$('[data-g]').forEach(b=>b.onclick=()=>start(+b.dataset.g));
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S:{...S,on:S.on||susp}}));
+const boot=d=>{if(d&&d.S)S=Object.assign(S,d.S);home()};
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+}
+</script>
+
+</body>
+</html>

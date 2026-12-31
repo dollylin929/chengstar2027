@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="一到六年級的夜市經營數學遊戲：算錢、找零、切餅，賺錢升級攤位。">
+<title>夜市小老闆</title>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:light;--paper:#fff8ea;--ink:#2a1a1f;--red:#c92a2a;--teal:#0d4a55;--gold:#ffc93c;--soft:#f3e3c6;--ok:#17714a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Huninn,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:4px solid #1c7ed6;outline-offset:2px}
+.wrap{max-width:760px;margin:auto}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+#hud{background:var(--teal);color:#fff;padding-block:6px}
+#hud .wrap{display:flex;align-items:center;gap:16px}
+#hud b{color:var(--gold);font-size:20px}
+#mute{margin-left:auto;background:#ffffff22;color:#fff;padding:0 14px;min-height:44px}
+#scene{display:block;width:100%;height:clamp(190px,35vh,380px);background:var(--teal)}
+#guest{transition:transform .5s ease-out}
+#panel{padding-block:14px 28px}
+h1{font-size:clamp(36px,9vw,52px);line-height:1.05;margin:4px 0 8px;color:var(--red)}
+h2{font-size:26px;line-height:1.2;margin:4px 0 10px}
+p{margin:6px 0}
+.say{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-size:19px}
+.say:before{content:"";position:absolute;top:-13px;left:66%;width:20px;height:20px;background:#fff;border:3px solid var(--ink);border-right:0;border-bottom:0;transform:rotate(45deg)}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.item{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:12px;padding:4px 12px 4px 6px;font-size:17px}
+.item svg{width:42px;height:42px;flex:none}
+.bar{height:12px;background:var(--soft);border-radius:9px;overflow:hidden;margin:10px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s linear}
+.small{font-size:14px;color:#6b5148}
+.ask{font-size:20px;margin:8px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.out{display:inline-block;min-width:110px;text-align:center;font-size:28px;line-height:1.3;background:#fff;border:3px solid var(--teal);border-radius:12px;padding:0 12px}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pad button{background:var(--soft);font-size:24px;box-shadow:0 3px 0 #d9c294}
+.pad button:active,.coin:active{transform:translateY(2px)}
+.go{background:var(--red)!important;color:#fff;font-size:20px;padding:8px 22px;box-shadow:0 4px 0 #8c1717!important}
+.pad .go{font-size:18px;padding:0}
+.alt{background:var(--soft);padding:8px 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{border-radius:12px;padding:8px 14px;margin-top:10px;background:#ffe9a8;font-size:18px}
+.msg.ok{background:#cdeedb;color:#0c4a2f}
+.coins{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.coin{width:54px;height:54px;min-height:54px;border-radius:50%;font-size:20px;background:#d5d9dc;border:4px solid #98a1a6;padding:0}
+.coin.c50{background:#ffd76a;border-color:#b98614}
+.coin.bill{width:72px;border-radius:8px;background:#f0a5a0;border-color:#b0413c}
+.coin.b1000{background:#a9c7e8;border-color:#3f6c9c}
+.coin.b500{background:#d8b08c;border-color:#8a5a33}
+.tray{display:flex;flex-wrap:wrap;gap:4px;min-height:58px;align-items:center;background:var(--teal);color:#fff;border-radius:14px;padding:8px}
+.tray .coin{width:42px;height:42px;min-height:42px;font-size:15px;border-width:3px;color:var(--ink)}
+.tray .coin.bill{width:58px}
+.fr{display:inline-flex;flex-direction:column;text-align:center;line-height:1.1;vertical-align:middle;margin:0 5px;font-size:.95em}
+.fr span:first-child{border-bottom:2px solid;padding:0 5px}
+#pie{display:block;width:min(230px,62vw);margin:4px auto}
+#pie path{cursor:pointer;stroke:#fff8ea;stroke-width:3}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.levels button{text-align:left;padding:10px 16px;background:var(--soft);border:3px solid transparent}
+.levels button[aria-pressed=true]{border-color:var(--red);background:#fff}
+.levels b{font-size:20px;display:block}
+ruby{display:inline-flex;align-items:center;margin-right:.06em}
+rt{display:inline-flex;align-items:center;font-size:.4em;line-height:1;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+rt i{font-style:normal;display:flex;flex-direction:column;align-items:center}rt u{text-decoration:none;width:.55em;margin-top:-.5em}rt i u{margin:0;width:auto;height:.35em;line-height:.6}
+.z #ui{font-size:21px}.z .say{font-size:23px}.z .ask{font-size:24px}.z .item,.z .msg{font-size:21px}.z .small{font-size:18px}.z .go{font-size:22px}.z .pad .go,.z #mute{font-size:17px}.z #hd,.z #hm2{font-size:16px;white-space:nowrap}.z #hud .wrap{gap:10px}.z #mute{padding:0 8px;white-space:nowrap}.z .ask{gap:6px}.z .out{min-width:76px}.z .pad .go{white-space:nowrap;font-size:15px}
+input{font-size:18px;min-height:46px;width:9em;border:3px solid var(--teal);border-radius:12px;padding:0 12px;background:#fff}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
+.shop button{text-align:left;padding:10px 14px;background:#fff;border:3px solid var(--teal)}
+.shop button:disabled{opacity:1;border-color:var(--soft);background:var(--soft);cursor:default}
+.shop b{display:block;font-size:19px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 20px;margin:8px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="hud" class="band"><div class="wrap"><span id="hd"></span><span id="hm2"></span><button id="mute" aria-pressed="false">聲音：開</button></div></div>
+<svg id="scene" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="傍晚的夜市攤位"></svg>
+<main id="panel" class="band"><div class="wrap" id="ui"></div></main>
+<script>
+{
+const $=s=>document.querySelector(s),ui=$('#ui');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${b}分之${a}"><span>${a}</span><span>${b}</span></span>`;
+
+// ---- 食物 ----
+const F={
+ sausage:{n:'烤香腸',p:35,u:'支',s:'<path d="M30 40V57" stroke="#d9b27a" stroke-width="4" stroke-linecap="round"/><rect x="20" y="4" width="20" height="42" rx="10" fill="#b5352a"/><path d="M34 5a10 10 0 0 1 6 9v22a10 10 0 0 1-6 9z" fill="#8d241c"/><path d="M23 16l12 5M23 26l12 5" stroke="#ffb199" stroke-width="3" stroke-linecap="round"/>'},
+ balls:{n:'地瓜球',p:30,u:'份',s:'<circle cx="21" cy="20" r="9" fill="#f6a63a"/><circle cx="38" cy="20" r="9" fill="#a864b8"/><circle cx="30" cy="12" r="9" fill="#ffc25e"/><path d="M10 24h40l-6 32H16z" fill="#fff"/><path d="M36 24h14l-6 32h-9z" fill="#e4d6c0"/><path d="M14 36h32" stroke="#c92a2a" stroke-width="5"/>'},
+ tea:{n:'珍珠奶茶',p:45,u:'杯',s:'<path d="M34 2l-4 20" stroke="#c92a2a" stroke-width="5"/><path d="M14 16h32l-5 42H19z" fill="#d9a066"/><path d="M36 16h10l-5 42h-7z" fill="#bd8148"/><rect x="11" y="12" width="38" height="7" rx="3" fill="#fff"/><g fill="#35201c"><circle cx="23" cy="52" r="3.5"/><circle cx="31" cy="53" r="3.5"/><circle cx="38" cy="51" r="3.5"/><circle cx="27" cy="45" r="3.5"/><circle cx="35" cy="45" r="3.5"/></g>'},
+ candy:{n:'糖葫蘆',p:40,u:'串',s:'<path d="M30 10V58" stroke="#d9b27a" stroke-width="4" stroke-linecap="round"/><g fill="#d6202f"><circle cx="30" cy="11" r="9"/><circle cx="30" cy="26" r="9"/><circle cx="30" cy="41" r="9"/></g><g fill="#ff9ba0"><circle cx="26" cy="8" r="3"/><circle cx="26" cy="23" r="3"/><circle cx="26" cy="38" r="3"/></g>'},
+ chicken:{n:'大雞排',p:80,u:'份',s:'<path d="M12 24C8 8 26 2 38 6s18 14 10 26z" fill="#d98a2b"/><path d="M40 7c10 5 14 15 8 25l-10-2z" fill="#b56a18"/><path d="M20 14l4 3M31 11l4 3M26 21l5 2" stroke="#ffd08a" stroke-width="3" stroke-linecap="round"/><path d="M9 24h42l-5 34H14z" fill="#fff"/><path d="M38 24h13l-5 34h-9z" fill="#e4d6c0"/><path d="M20 40h20" stroke="#c92a2a" stroke-width="5"/>'}
+};
+const ico=id=>`<svg viewBox="0 0 60 60" aria-hidden="true">${F[id].s}</svg>`;
+
+// ---- 升級 ----
+const UP=[
+ {id:'lamp',n:'紅燈籠串',c:200,d:'攤位更亮，小費變多'},
+ {id:'candy',n:'新菜單：糖葫蘆',c:300,d:'客人會開始點糖葫蘆'},
+ {id:'sign',n:'大招牌',c:350,d:'掛上店名，每天多 1 位客人'},
+ {id:'chicken',n:'新菜單：大雞排',c:500,d:'客人會開始點大雞排'},
+ {id:'cat',n:'貓咪店員',c:600,d:'客人看貓，比較不急'},
+ {id:'fire',n:'夜市煙火',c:900,d:'整條街都為你放煙火'}
+];
+const cost=u=>Math.round(u.c*[.1,.5,1.5,3,5,4][S.lv]);
+// 依康軒版上學期數學單元；題目自編
+const LV=[
+ {n:'一年級',d:'十以內的加減'},
+ {n:'二年級',d:'兩位數加減、乘法'},
+ {n:'三年級',d:'乘法、除法、分數'},
+ {n:'四年級',d:'除以兩位數、分數加減'},
+ {n:'五年級',d:'公因數、異分母分數'},
+ {n:'六年級',d:'打折、比、分數除法'}
+];
+
+// ---- 存檔 ----
+const zero=()=>({day:1,cash:0,own:[]}),fresh=()=>({v:2,lv:2,name:'',p:{},...zero()});
+const toLv=n=>{S.p[S.lv]={day:S.day,cash:S.cash,own:S.own};S.lv=n;Object.assign(S,zero(),S.p[n])};
+let S=fresh(),sound=true;
+try{const o=JSON.parse(localStorage.getItem('nightmarket')||'null');if(o&&Array.isArray(o.own)){if(!o.v){o.lv=o.lv==2?3:2;o.v=2}S=Object.assign(S,o)}}catch(e){}
+const save=()=>{try{localStorage.setItem('nightmarket',JSON.stringify(S))}catch(e){}};
+const has=id=>S.own.includes(id);
+
+// ---- 聲音 ----
+let ac;
+function beep(...ns){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+$('#mute').onclick=()=>{sound=!sound;$('#mute').setAttribute('aria-pressed',!sound);hud()};
+
+// ---- 場景 ----
+let guest=null,mood=0;
+function person(g){
+ const hair=[
+  `<path d="M-37-8C-42-56 42-56 37-8 30-26 12-32-6-30-22-28-32-20-37-8z" fill="${g.h}"/>`,
+  `<path d="M-40 26C-50-60 50-60 40 26L30 22 32-10C10-14-10-22-18-32-22-18-30-12-32-8L-30 22z" fill="${g.h}"/>`,
+  `<circle cy="-52" r="15" fill="${g.h}"/><path d="M-37-6C-42-54 42-54 37-6 20-30-20-30-37-6z" fill="${g.h}"/>`,
+  `<path d="M-38-12C-38-54 38-54 38-12z" fill="${g.s}"/><path d="M-6-16h56q4 8-4 9H-6z" fill="${g.s}"/>`
+ ][g.t];
+ const mouth=mood>0?'<path d="M-11 12Q0 28 11 12z" fill="#7c1d1d"/>':mood<0?'<path d="M-8 20Q0 12 8 20" fill="none" stroke="#2a1a1f" stroke-width="3" stroke-linecap="round"/>':'<path d="M-8 14Q0 21 8 14" fill="none" stroke="#2a1a1f" stroke-width="3" stroke-linecap="round"/>';
+ return `<ellipse cx="0" cy="172" rx="62" ry="10" fill="#08323a"/><path d="M-26 110h22v60h-22zM5 110h22v60H5z" fill="#26343f"/><path d="M-46 122C-48 60-34 38 0 38s48 22 46 84z" fill="${g.s}"/><path d="M14 40c26 6 34 30 32 82H20z" fill="#0000002b"/><path d="M-40 66Q-66 84-56 104" fill="none" stroke="${g.k}" stroke-width="15" stroke-linecap="round"/><circle r="37" fill="${g.k}"/><path d="M12-35a37 37 0 0 1 0 70q14-34 0-70z" fill="#0000001c"/>${hair}<circle cx="-13" cy="0" r="4.5" fill="#2a1a1f"/><circle cx="13" cy="0" r="4.5" fill="#2a1a1f"/><circle cx="-22" cy="11" r="6" fill="#f2857a" opacity=".55"/><circle cx="22" cy="11" r="6" fill="#f2857a" opacity=".55"/>${mouth}`;
+}
+function scene(x=0){
+ const menu=['sausage','balls','tea',...['candy','chicken'].filter(has)];
+ const lamp=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-26v8" stroke="#2a1a1f" stroke-width="3"/><ellipse rx="19" ry="17" fill="#e23b2e"/><path d="M5-16a19 17 0 0 1 0 32q9-16 0-32z" fill="#a81f1a"/><path d="M-6-16q-8 16 0 32" stroke="#ff9a7a" stroke-width="3" fill="none"/><path d="M-9-18H9v5H-9zM-9 13H9v5H-9z" fill="#ffc93c"/><path d="M0 18v12" stroke="#ffc93c" stroke-width="4"/></g>`;
+ const burst=(x,y,r,c)=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="4" stroke-linecap="round">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M0-${r*.4}V-${r}"/>`).join('')}</g>`;
+ const booth=(x,w,c,d)=>`<path d="M${x} 210h${w}v130h-${w}z" fill="#1b5f69"/><path d="M${x+10} 236h${w-20}v50h-${w-20}z" fill="#ffd98f"/><path d="M${x-10} 186h${w+20}l10 34h-${w+40}z" fill="${c}"/><path d="M${x+w/2} 186h${w/2+10}l10 34h-${w/2+20}z" fill="${d}"/>`;
+ $('#scene').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4a55"/><stop offset="1" stop-color="#f08a5d"/></linearGradient></defs>
+ <rect x="-1600" width="4000" height="420" fill="#0d4a55"/><rect x="-1600" width="4000" height="345" fill="url(#sky)"/>
+ <circle cx="610" cy="84" r="30" fill="#fff0c2"/>
+ ${has('fire')?burst(520,70,46,'#ffc93c')+burst(690,110,38,'#ff8f8f')+burst(110,80,42,'#fff0c2'):''}
+ <path d="M0 230h60v-50h70v30h60v-70h80v90h70v-40h90v50h80v-70h70v40h90v-60h70v80h60v140H0z" fill="#2b6b72" opacity=".75"/>
+ ${[-1240,-1060,-880,-700,-520,-340,-160,820,1000,1180,1360,1540,1720,1900].map((x,i)=>booth(x,130,...[['#3c9d8b','#2a7566'],['#d9634f','#b04534'],['#e8a33d','#c27f1f']][i%3])).join('')}${booth(20,120,'#e8a33d','#c27f1f')}${booth(470,120,'#3c9d8b','#2a7566')}${booth(640,130,'#d9634f','#b04534')}
+ <path d="M-1600 326h4000v94h-4000z" fill="#103c45"/><path d="M-1600 326h4000v10h-4000z" fill="#1d5964"/>
+ <path d="M172 130h12v230h-12zM436 130h12v230h-12z" fill="#7a4a2b"/>
+ <rect x="184" y="150" width="252" height="130" fill="#ffdf9e"/><path d="M184 150h252v26H184z" fill="#e8b765"/>
+ <g transform="translate(262 226)"><circle r="34" fill="#f2c49b"/><path d="M-36-8q0-34 36-34t36 34z" fill="#fff"/><path d="M12-41q24 6 24 33H16z" fill="#e2dccd"/><circle cx="-11" cy="4" r="4" fill="#2a1a1f"/><circle cx="13" cy="4" r="4" fill="#2a1a1f"/><path d="M-9 15q10 11 20 0" fill="none" stroke="#2a1a1f" stroke-width="3" stroke-linecap="round"/><path d="M-42 70q2-36 42-36t42 36z" fill="#c92a2a"/><path d="M-18 38h36v32h-36z" fill="#fff"/></g>
+ <path d="M160 280h300v22H160z" fill="#c98a4b"/><path d="M168 302h284v84H168z" fill="#c92a2a"/><path d="M330 302h122v84H330z" fill="#a81f1f"/>
+ <path d="M190 322h240v44H190z" fill="#fff8ea"/><text x="310" y="353" text-anchor="middle" font-size="24" fill="#c92a2a" font-family="Huninn,sans-serif">古早味小吃</text>
+ ${menu.map((id,i)=>`<g transform="translate(${308+i*(124/menu.length)} ${284-60*Math.min(.8,2.3/menu.length)}) scale(${Math.min(.8,2.3/menu.length)})">${F[id].s}</g>`).join('')}
+ ${has('cat')?'<g transform="translate(200 262)"><path d="M-18 20q-4-34 18-34t18 34z" fill="#f0a04b"/><path d="M-15-12l-1-20 11 9h10l11-9-1 20q-3 12-15 12t-15-12z" fill="#f0a04b"/><path d="M-6-14v3M6-14v3" stroke="#2a1a1f" stroke-width="3" stroke-linecap="round"/><path d="M18 16q18-2 12-20" fill="none" stroke="#d6832b" stroke-width="7" stroke-linecap="round"/></g>':''}
+ ${Array.from({length:8},(_,i)=>`<path d="M${150+i*40} 104h40l0 40q-20 20-40 0z" fill="${i%2?'#fff8ea':'#d8342c'}"/>`).join('')}<path d="M150 104h320v12H150z" fill="#8c1717"/>
+ ${has('sign')?`<path d="M205 46h210v54H205z" fill="#7a4a2b"/><path d="M212 53h196v40H212z" fill="#ffc93c"/><text x="310" y="83" text-anchor="middle" font-size="29" fill="#8c1717" font-family="Huninn,sans-serif">${esc(S.name||'小老闆')}</text>`:''}
+ ${has('lamp')?[172,225,395,448].map(x=>lamp(x,184,.9)).join(''):''}
+ <g id="guest" style="transform:translate(${x}px,0)">${guest?`<g transform="translate(548 218)">${person(guest)}</g>`:''}</g>`;
+}
+const fit=()=>{const e=$('#scene');e.setAttribute('preserveAspectRatio','xMidYMax '+(e.clientWidth/e.clientHeight>800/420?'meet':'slice'))};addEventListener('resize',fit);fit();
+function walkIn(){guest={t:R(0,3),h:pick(['#2a1a1f','#5a3420','#8a8f94','#3c2a4a']),s:pick(['#e8a33d','#3c7dc4','#e2668a','#5aa36a','#f4efe2']),k:pick(['#f2c49b','#e0a878','#f8d6b4'])};mood=0;scene(330);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#guest').style.transform='translate(0,0)'}))}
+function face(m){mood=m;scene()}
+function hud(){$('#hd').innerHTML=`第 <b>${S.day}</b> 天`;$('#hm2').innerHTML=`存錢筒 <b>${S.cash}</b> 元`;$('#mute').textContent='聲音：'+(sound?'開':'關');zy($('#hud'))}
+// 一年級：自動加注音
+const ZW=/*ZW*/{"弟弟":"ㄉㄧˋ ˙ㄉㄧ","妹妹":"ㄇㄟˋ ˙ㄇㄟ","謝謝":"ㄒㄧㄝˋ ˙ㄒㄧㄝ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重來":"ㄔㄨㄥˊ ㄌㄞˊ","上數":"ㄕㄤˋ ㄕㄨˇ","回數":"ㄏㄨㄟˊ ㄕㄨˇ","數餅":"ㄕㄨˇ ㄅㄧㄥˇ","看看":"ㄎㄢˋ ˙ㄎㄢ"}/*ZW*/,ZC=/*ZC*/{"聲":"ㄕㄥ","音":"ㄧㄣ","開":"ㄎㄞ","傍":"ㄅㄤˋ","晚":"ㄨㄢˇ","的":"˙ㄉㄜ","夜":"ㄧㄝˋ","市":"ㄕˋ","攤":"ㄊㄢ","位":"ㄨㄟˋ","分":"ㄈㄣ","之":"ㄓ","食":"ㄕˊ","物":"ㄨˋ","烤":"ㄎㄠˇ","香":"ㄒㄧㄤ","腸":"ㄔㄤˊ","支":"ㄓ","地":"ㄉㄧˋ","瓜":"ㄍㄨㄚ","球":"ㄑㄧㄡˊ","份":"ㄈㄣˋ","珍":"ㄓㄣ","珠":"ㄓㄨ","奶":"ㄋㄞˇ","茶":"ㄔㄚˊ","杯":"ㄅㄟ","糖":"ㄊㄤˊ","葫":"ㄏㄨˊ","蘆":"ㄌㄨˊ","串":"ㄔㄨㄢˋ","大":"ㄉㄚˋ","雞":"ㄐㄧ","排":"ㄆㄞˊ","升":"ㄕㄥ","級":"ㄐㄧˊ","紅":"ㄏㄨㄥˊ","燈":"ㄉㄥ","籠":"ㄌㄨㄥˊ","更":"ㄍㄥˋ","亮":"ㄌㄧㄤˋ","小":"ㄒㄧㄠˇ","費":"ㄈㄟˋ","變":"ㄅㄧㄢˋ","多":"ㄉㄨㄛ","新":"ㄒㄧㄣ","菜":"ㄘㄞˋ","單":"ㄉㄢ","客":"ㄎㄜˋ","人":"ㄖㄣˊ","會":"ㄏㄨㄟˋ","始":"ㄕˇ","點":"ㄉㄧㄢˇ","招":"ㄓㄠ","牌":"ㄆㄞˊ","掛":"ㄍㄨㄚˋ","上":"ㄕㄤˋ","店":"ㄉㄧㄢˋ","名":"ㄇㄧㄥˊ","每":"ㄇㄟˇ","天":"ㄊㄧㄢ","貓":"ㄇㄠ","咪":"ㄇㄧ","員":"ㄩㄢˊ","看":"ㄎㄢˋ","比":"ㄅㄧˇ","較":"ㄐㄧㄠˋ","不":"ㄅㄨˋ","急":"ㄐㄧˊ","煙":"ㄧㄢ","火":"ㄏㄨㄛˇ","整":"ㄓㄥˇ","條":"ㄊㄧㄠˊ","街":"ㄐㄧㄝ","都":"ㄉㄡ","為":"ㄨㄟˋ","你":"ㄋㄧˇ","放":"ㄈㄤˋ","依":"ㄧ","康":"ㄎㄤ","軒":"ㄒㄩㄢ","版":"ㄅㄢˇ","學":"ㄒㄩㄝˊ","期":"ㄑㄧ","數":"ㄕㄨˋ","元":"ㄩㄢˊ","題":"ㄊㄧˊ","目":"ㄇㄨˋ","自":"ㄗˋ","編":"ㄅㄧㄢ","一":"ㄧ","年":"ㄋㄧㄢˊ","十":"ㄕˊ","以":"ㄧˇ","內":"ㄋㄟˋ","加":"ㄐㄧㄚ","減":"ㄐㄧㄢˇ","二":"ㄦˋ","兩":"ㄌㄧㄤˇ","乘":"ㄔㄥˊ","法":"ㄈㄚˇ","三":"ㄙㄢ","除":"ㄔㄨˊ","四":"ㄙˋ","五":"ㄨˇ","公":"ㄍㄨㄥ","因":"ㄧㄣ","異":"ㄧˋ","母":"ㄇㄨˇ","六":"ㄌㄧㄡˋ","打":"ㄉㄚˇ","折":"ㄓㄜˊ","存":"ㄘㄨㄣˊ","檔":"ㄉㄤˋ","場":"ㄔㄤˇ","景":"ㄐㄧㄥˇ","古":"ㄍㄨˇ","早":"ㄗㄠˇ","味":"ㄨㄟˋ","吃":"ㄔ","老":"ㄌㄠˇ","闆":"ㄅㄢˇ","第":"ㄉㄧˋ","錢":"ㄑㄧㄢˊ","筒":"ㄊㄨㄥˇ","關":"ㄍㄨㄢ","動":"ㄉㄨㄥˋ","注":"ㄓㄨˋ","出":"ㄔㄨ","我":"ㄨㄛˇ","要":"ㄧㄠˋ","片":"ㄆㄧㄢˋ","弟":"ㄉㄧˋ","個":"ㄍㄜˋ","合":"ㄏㄜˊ","起":"ㄑㄧˇ","來":"ㄌㄞˊ","有":"ㄧㄡˇ","全":"ㄑㄩㄢˊ","部":"ㄅㄨˋ","買":"ㄇㄞˇ","餅":"ㄅㄧㄥˇ","想":"ㄒㄧㄤˇ","少":"ㄕㄠˇ","是":"ㄕˋ","所":"ㄙㄨㄛˇ","張":"ㄓㄤ","妹":"ㄇㄟˋ","請":"ㄑㄧㄥˇ","裝":"ㄓㄨㄤ","在":"ㄗㄞˋ","樣":"ㄧㄤˋ","把":"ㄅㄚˇ","子":"˙ㄗ","就":"ㄐㄧㄡˋ","好":"ㄏㄠˇ","這":"ㄓㄜˋ","前":"ㄑㄧㄢˊ","面":"ㄇㄧㄢˋ","走":"ㄗㄡˇ","又":"ㄧㄡˋ","剩":"ㄕㄥˋ","下":"ㄒㄧㄚˋ","給":"ㄍㄟˇ","先":"ㄒㄧㄢ","掉":"ㄉㄧㄠˋ","通":"ㄊㄨㄥ","成":"ㄔㄥˊ","幾":"ㄐㄧˇ","呢":"˙ㄋㄜ","裡":"ㄌㄧˇ","蔥":"ㄘㄨㄥ","油":"ㄧㄡˊ","可":"ㄎㄜˇ","換":"ㄏㄨㄢˋ","顆":"ㄎㄜ","了":"˙ㄌㄜ","還":"ㄏㄞˊ","從":"ㄘㄨㄥˊ","往":"ㄨㄤˇ","回":"ㄏㄨㄟˊ","用":"ㄩㄥˋ","手":"ㄕㄡˇ","指":"ㄓˇ","訂":"ㄉㄧㄥˋ","袋":"ㄉㄞˋ","共":"ㄍㄨㄥˋ","再":"ㄗㄞˋ","司":"ㄙ","派":"ㄆㄞˋ","對":"ㄉㄨㄟˋ","和":"ㄏㄜˊ","芋":"ㄩˋ","頭":"ㄊㄡˊ","完":"ㄨㄢˊ","而":"ㄦˊ","且":"ㄑㄧㄝˇ","最":"ㄗㄨㄟˋ","能":"ㄋㄥˊ","也":"ㄧㄝˇ","牛":"ㄋㄧㄡˊ","今":"ㄐㄧㄣ","桶":"ㄊㄨㄥˇ","滿":"ㄇㄢˇ","被":"ㄅㄟˋ","商":"ㄕㄤ","後":"ㄏㄡˋ","嗎":"˙ㄇㄚ","算":"ㄙㄨㄢˋ","總":"ㄗㄨㄥˇ","價":"ㄐㄧㄚˋ","找":"ㄓㄠˇ","零":"ㄌㄧㄥˊ","切":"ㄑㄧㄝˋ","九":"ㄐㄧㄡˇ","利":"ㄌㄧˋ","潤":"ㄖㄨㄣˋ","心":"ㄒㄧㄣ","情":"ㄑㄧㄥˊ","越":"ㄩㄝˋ","特":"ㄊㄜˋ","種":"ㄓㄨㄥˇ","量":"ㄌㄧㄤˋ","原":"ㄩㄢˊ","試":"ㄕˋ","次":"ㄘˋ","答":"ㄉㄚˊ","案":"ㄢˋ","懂":"ㄉㄨㄥˇ","繼":"ㄐㄧˋ","續":"ㄒㄩˋ","定":"ㄉㄧㄥˋ","行":"ㄒㄧㄥˊ","刪":"ㄕㄢ","送":"ㄙㄨㄥˋ","幣":"ㄅㄧˋ","進":"ㄐㄧㄣˋ","盤":"ㄆㄢˊ","拿":"ㄋㄚˊ","空":"ㄎㄨㄥ","錯":"ㄘㄨㄛˋ","太":"ㄊㄞˋ","夠":"ㄍㄡˋ","喔":"ㄛ","付":"ㄈㄨˋ","湊":"ㄘㄡˋ","包":"ㄅㄠ","謝":"ㄒㄧㄝˋ","收":"ㄕㄡ","到":"ㄉㄠˋ","烊":"ㄧㄤˋ","帳":"ㄓㄤˋ","材":"ㄘㄞˊ","料":"ㄌㄧㄠˋ","花":"ㄏㄨㄚ","入":"ㄖㄨˋ","借":"ㄐㄧㄝˋ","賺":"ㄓㄨㄢˋ","傳":"ㄔㄨㄢˊ","奇":"ㄑㄧˊ","什":"ㄕㄣˊ","麼":"˙ㄇㄜ","已":"ㄧˇ","經":"ㄐㄧㄥ","首":"ㄕㄡˇ","頁":"ㄧㄝˋ","營":"ㄧㄥˊ","業":"ㄧㄝˋ","重":"ㄓㄨㄥˋ","幫":"ㄅㄤ","取":"ㄑㄩˇ","字":"ㄗˋ","去":"ㄑㄩˋ","確":"ㄑㄩㄝˋ"}/*ZC*/;
+const rt=z=>{const t=/[ˊˇˋ]$/.test(z)?z.slice(-1):'',l=z[0]=='˙',b=z.replace(/[˙ˊˇˋ]/g,'');return`<rt><i>${l?'<u>˙</u>':''}${[...b].map(c=>`<span>${c}</span>`).join('')}</i>${t?`<u>${t}</u>`:''}</rt>`};
+function zy(el){
+ document.body.classList.toggle('z',!S.lv);if(S.lv)return;
+ const w=document.createTreeWalker(el,4),a=[];while(w.nextNode())if(!w.currentNode.parentNode.closest('ruby,svg'))a.push(w.currentNode);
+ for(const n of a){const t=n.data;if(!/[\u4e00-\u9fff]/.test(t))continue;let h='';
+  for(let i=0;i<t.length;){const k=[4,3,2].map(l=>t.slice(i,i+l)).find(x=>ZW[x]);const c=k||t[i],z=k?ZW[k].split(' '):[ZC[c]];[...c].forEach((ch,j)=>h+=z[j]?`<ruby>${ch}${rt(z[j])}</ruby>`:esc(ch));i+=c.length}
+  if(!h.includes('<ruby'))continue;
+  const b=document.createElement('span');b.innerHTML=h;n.replaceWith(...b.childNodes)}
+}
+new MutationObserver(()=>zy(ui)).observe(ui,{childList:true,subtree:true,characterData:true});
+
+// ---- 出題 ----
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function order(){
+ const L=S.lv,menu=['sausage','balls','tea',...['candy','chicken'].filter(has)];
+ for(;;){
+  const k=L==0?2:L==1?R(2,3):L==2?2:L==4?R(2,3):3,ids=[...menu].sort(()=>Math.random()-.5).slice(0,k),same=R(2,6);
+  const it=ids.map(id=>({id,p:L==0?R(1,6):L==1?R(12,48):F[id].p,q:L<2?1:L==4?same:R(1,L==2?4:5)}));
+  const T=it.reduce((a,x)=>a+x.p*x.q,0),off=L==5?pick([9,8,7]):10,t=T*off/10;
+  if(t>[9,99,480,980,1900,1500][L]||t%1||(L>1&&t%5))continue;
+  const pays=[[10],[50,100],[100,200,500,1000],[100,200,500,1000],[500,1000,2000],[500,1000,2000]][L].filter(p=>p>t);
+  return{type:'buy',it,T,t,off,pay:L==3&&t<500?pick([500,1000]):pays[0]};
+ }
+}
+function pancake(){
+ const L=S.lv;
+ if(L==0){const n=pick([6,8,10]),a=R(2,5),b=R(1,Math.min(4,n-a));return{type:'pie',n,ans:a+b,gain:a+b,say:`我要 ${a} 片，弟弟要 ${b} 片。`,h:['兩個人的片數合起來。',`${a}＋${b}＝${a+b}，要點 ${a+b} 片。`]}}
+ if(L==1){const n=pick([8,10]),a=R(2,n-1),p=pick([2,3,4,5,6,8]);return{type:'pie',n,ans:a,gain:p*a,say:`一片 ${p} 元，我有 ${p*a} 元，全部都買餅！`,h:[`想想看，${p} 乘以多少是 ${p*a}？`,`${p}×${a}＝${p*a}，所以是 ${a} 片。`]}}
+ if(L==2){const n=pick([6,8,10]),a=R(1,n-3),b=R(1,n-1-a);return{type:'pie',n,ans:a+b,gain:(a+b)*10,say:`我要 ${fr(a,n)} 張，妹妹要 ${fr(b,n)} 張，請裝在一起！`,h:['分母一樣，把分子加起來就好。',`${a}＋${b}＝${a+b}，所以是 ${fr(a+b,n)} 張。`]}}
+ if(L==3){const n=pick([8,10,12]),a=R(1,n-4),b=R(1,n-a-2),c=n-a-b;return{type:'pie',n,ans:c,gain:c*10,say:`這張餅，前面的客人買走 ${fr(a,n)} 張，又買走 ${fr(b,n)} 張。剩下的都給我！`,h:[`整張餅是 ${fr(n,n)}，先減掉買走的。`,`${n}－${a}－${b}＝${c}，剩下 ${fr(c,n)} 張。`]}}
+ if(L==4)for(;;){const [p,q]=pick([[2,3],[2,5],[3,4],[2,4],[2,6],[3,6],[4,6]]),n=p*q/gcd(p,q),a=R(1,p-1),b=R(1,q-1),x=a*n/p,y=b*n/q;if(gcd(a,p)>1||gcd(b,q)>1||x+y>=n)continue;const m=n<6?n*2:n,u=m/n;
+  return{type:'pie',n:m,ans:(x+y)*u,gain:(x+y)*u*10,say:`我要 ${fr(a,p)} 張，妹妹要 ${fr(b,q)} 張，請裝在一起！`,h:[`分母不一樣，先通分成 ${m} 分之幾。`,`${fr(a,p)} 是 ${x*u} 片，${fr(b,q)} 是 ${y*u} 片，合起來呢？`]}}
+ for(;;){const b=R(2,6),a=R(1,b-1),q=R(3,9),t=q*a;if(gcd(a,b)>1||t<=b)continue;const w=Math.floor(t/b),m=t%b,g=m?gcd(m,b):1;
+  return{type:'num',ans:q,unit:'份',gain:q*10,say:`這裡有 ${w}${m?' 又 '+fr(m/g,b/g):''} 張蔥油餅，每一份是 ${fr(a,b)} 張。`,ask:'可以分成幾份？',h:[`這是分數除法。先把全部的餅換成 ${b} 分之幾。`,`${fr(t,b)} ÷ ${fr(a,b)}，分母一樣，就是 ${t}÷${a}。`]}}
+}
+function packing(){
+ const L=S.lv;
+ if(L==0){const n=R(6,10),a=R(1,n-1);return{type:'num',ans:n-a,unit:'顆',gain:5,say:`有 ${n} 顆地瓜球，我吃了 ${a} 顆。`,ask:'還剩下幾顆？',h:[`從 ${n} 開始，往回數 ${a} 個。`,`${n}－${a}，用手指比比看。`]}}
+ if(L==1){const d=R(2,9),q=R(3,9);return{type:'num',ans:d*q,unit:'顆',gain:40,say:`大訂單！每袋裝 ${d} 顆地瓜球，我要 ${q} 袋。`,ask:'一共要幾顆？',h:[`用乘法：${d}×${q}`,`${d}×${q-1}＝${d*(q-1)}，再加一個 ${d}。`]}}
+ if(L==4){for(;;){const g=pick([4,6,8,9,12]),a=R(2,5),b=R(2,7);if(a==b||gcd(a,b)>1)continue;const A=g*a,B=g*b;return{type:'num',ans:g,unit:'袋',gain:120,say:`公司派對大訂單！${A} 顆地瓜球和 ${B} 顆芋頭球，要全部裝完，而且每袋裝的都一樣。`,ask:'最多可以裝成幾袋？',h:[`袋數要能整除 ${A}，也要能整除 ${B}。這就是最大公因數。`,`${A} 和 ${B} 的公因數有 ${Array.from({length:g},(_,i)=>i+1).filter(x=>g%x==0&&x<g).join('、')}，還有一個更大的。`]}}}
+ if(L==5){if(Math.random()<.5){const [a,b]=pick([[3,2],[5,2],[4,3],[5,3],[2,1],[7,2]]),k=R(3,9);return{type:'num',ans:b*k,unit:'杯',gain:120,say:`公司派對大訂單！奶茶的紅茶和牛奶是 ${a}：${b}，今天用了 ${a*k} 杯紅茶。`,ask:'要加幾杯牛奶？',h:[`${a} 變成 ${a*k}，是乘以幾？`,`乘以 ${k}，所以牛奶也要乘以 ${k}：${b}×${k}。`]}}
+  const d=pick([3,4,6,8]),q=R(12,35);return{type:'num',ans:q,unit:'杯',gain:120,say:`公司派對大訂單！這桶奶茶有 ${(d*q/10).toFixed(1)} 公升，每杯裝 0.${d} 公升。`,ask:'可以裝滿幾杯？',h:['被除數和除數都乘以 10，商不會變。',`就是 ${d*q}÷${d}。`]}}
+ const d=L==3?R(12,25):R(3,9),q=L==3?R(4,9):R(4,12),r=R(1,d-1),n=d*q+r,left=L==3&&Math.random()<.5;
+ return{type:'num',ans:left?r:q,unit:left?'顆':'袋',gain:[0,0,80,100][L],say:`公司派對大訂單！這裡有 ${n} 顆地瓜球，每袋裝 ${d} 顆。`,ask:left?'裝滿以後會剩下幾顆？':'最多可以裝滿幾袋？',h:[`用除法想：${n}÷${d}`,left?`${d}×${q}＝${d*q}，${n} 減掉 ${d*q} 是多少？`:`${d}×${q-1}＝${d*(q-1)}，還可以再多裝一袋嗎？`]}
+}
+
+// ---- 一天 ----
+let D,Q,miss,left,timer,inp='',onKey=null,locked=false;
+const KIND=()=>({buy:S.lv==5?'打折算總價':'算總價',change:'找零錢',pie:['數餅片','算餅錢','切餅分數','切餅分數','異分母分數','分數除法'][S.lv],pack:['算剩下','九九乘法','裝袋除法','裝袋除法','最大公因數','比和小數除法'][S.lv],book:'算利潤'});
+function startDay(){
+ const l=['buy','buy','pie','buy','pack','buy'];if(has('sign'))l.push('buy');
+ D={list:l.sort(()=>Math.random()-.5),i:0,inc:0,tip:0,ok:{}};next();
+}
+function mark(k,good){const o=D.ok[k]=D.ok[k]||[0,0];o[1]++;if(good)o[0]++}
+function next(){
+ if(D.i>=D.list.length)return endDay();
+ const k=D.list[D.i];Q=k=='buy'?order():k=='pie'?pancake():packing();
+ miss=0;left=100;scrollTo(0,0);walkIn();beep(660,880);
+ clearInterval(timer);timer=setInterval(()=>{if(locked||document.hidden)return;left=Math.max(0,left-(has('cat')?.25:.42)*(S.lv?1:.6));const b=$('#pat');if(b){b.style.width=left+'%';b.style.background=left>50?'#17714a':left>20?'#e8a33d':'#c92a2a'}},300);
+ k=='buy'?askTotal():Q.type=='pie'?askPie():askNum(k,Q.ask,Q.unit,Q.ans,Q.h,()=>serve(Q.gain));
+}
+const head=say=>`<div class="say">${say}</div><div class="bar" role="presentation"><i id="pat" style="width:${left}%"></i></div><div class="small">第 ${D.i+1} 位客人，共 ${D.list.length} 位。${S.lv?'客人心情越好，小費越多。':''}</div>`;
+const orderHtml=()=>`老闆，我要買：<div class="items">${Q.it.map(x=>`<span class="item">${ico(x.id)}<span>${F[x.id].n}<br>一${F[x.id].u} ${x.p} 元${S.lv<2?'':`，要 <b>${x.q}</b> ${F[x.id].u}`}</span></span>`).join('')}</div>${Q.off<10?`<p>今天特價，全部打 <b>${Q.off}</b> 折！</p>`:''}`;
+function askTotal(){
+ const it=Q.it,L=S.lv,done=askChange,U='元',ask=Q.off<10?'打折後要多少元？':'一共多少元？';
+ const lines=it.map(x=>`${x.p}×${x.q}＝${x.p*x.q}`).join('，'),plus=it.map(x=>x.p).join('＋');
+ const h=L<2?['把每一樣的錢加起來。',L?`${plus}，先加個位，再加十位。`:`${plus}，從大的數開始往上數。`]
+  :L==4?['每一種都買一樣多。可以先把價錢加起來，再乘以數量。',`（${plus}）×${it[0].q}＝${it.reduce((a,x)=>a+x.p,0)}×${it[0].q}`]
+  :L==5?[`先算原價，再乘以 0.${Q.off}。`,`原價是 ${Q.T} 元，${Q.T}×0.${Q.off} 是多少？`]
+  :['先算每一種：價錢×數量，再全部加起來。',`${lines}，加起來呢？`];
+ askNum('buy',ask,U,Q.t,h,done,orderHtml());
+}
+function hint(t,good){const m=$('#msg');m.hidden=false;m.className='msg'+(good?' ok':'');m.innerHTML=t}
+function wrong(k,hs,ansText,done){
+ miss++;beep(260,200);
+ if(miss==1){mark(k,false);if(k!='book')face(-1)}
+ if(miss<=2){hint('再試一次！'+hs[miss-1]);return}
+ locked=true;onKey=null;hint(`答案是 ${ansText}。看懂了再繼續，下一題一定行！`);
+ const b=document.createElement('button');b.className='go';b.textContent='我懂了';b.style.marginTop='10px';b.onclick=()=>{locked=false;miss=0;done()};
+ $('#work').replaceChildren(b);b.focus();
+}
+function right(k,done){if(!miss)mark(k,true);locked=true;onKey=null;beep(660,880,1100);if(k!='book')face(1);hint(miss?'答對了！':'答對了，一次就對！',true);setTimeout(()=>{locked=false;miss=0;done()},800)}
+function askNum(k,ask,unit,ans,hs,done,say,top){
+ inp='';
+ ui.innerHTML=(top||head(say||Q.say))+`<div class="ask"><span>${ask}</span><span class="out" id="out" aria-live="polite">？</span><span>${unit}</span></div><div id="work"><div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="x" aria-label="刪除">←</button><button data-k="ok" class="go">送出</button></div></div><div class="msg" id="msg" hidden role="status"></div>`;
+ onKey=c=>{
+  if(locked)return;
+  if(c=='x')inp=inp.slice(0,-1);
+  else if(c=='ok'){if(!inp)return;const v=+inp;if(v===ans)return right(k,done);inp='';$('#out').textContent='？';return wrong(k,hs,ans+' '+unit,done)}
+  else if(inp.length<5)inp=String(+(inp+c));
+  $('#out').textContent=inp||'？';
+ };
+ ui.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.dataset.k!='ok'&&beep(520);onKey&&onKey(b.dataset.k)});
+}
+const cn=v=>'coin'+(v>=100?' bill b'+v:' c'+v);
+function askChange(){
+ const need=Q.pay-Q.t;let tray=[],show=S.lv<3;
+ ui.innerHTML=head(`給你 <b>${Q.pay}</b> 元，請找錢！（一共 ${Q.t} 元）`)+`<div class="ask"><span>點錢幣，把要找的錢放進盤子</span></div><div id="work"><div class="tray" id="tray"></div><div class="coins">${([[5,1],[50,10,5,1]][S.lv]||(Q.pay>1000?[1000,500,100,50,10,5]:[500,100,50,10,5])).map(v=>`<button class="${cn(v)}" data-v="${v}" aria-label="加 ${v} 元">${v}</button>`).join('')}</div><button class="go" id="give">找給客人</button></div><div class="msg" id="msg" hidden role="status"></div>`;
+ const sum=()=>tray.reduce((a,b)=>a+b,0);
+ const draw=()=>{$('#tray').innerHTML=(tray.length?tray.map((v,i)=>`<button class="${cn(v)}" data-i="${i}" aria-label="拿走 ${v} 元">${v}</button>`).join(''):'<span>盤子是空的。放錯了，點一下就能拿走。</span>')+(show&&tray.length?`<b style="margin-left:auto">共 ${sum()} 元</b>`:'');
+  $('#tray').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(locked)return;tray.splice(+b.dataset.i,1);beep(400);draw()})};
+ ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(locked||tray.length>=20)return;tray.push(+b.dataset.v);tray.sort((a,b)=>b-a);beep(990);draw()});
+ const give=()=>{if(locked||!tray.length)return;if(sum()===need)return right('change',()=>serve(Q.t));show=true;const s=sum();
+  wrong('change',[`你找了 ${s} 元，${s>need?'太多':'不夠'}喔。付的錢減掉總價是多少？`,`${Q.pay}－${Q.t}＝${need}，湊出 ${need} 元。`],need+' 元',()=>serve(Q.t));if(!locked)draw()};
+ $('#give').onclick=give;onKey=c=>c=='ok'&&give();draw();
+}
+function askPie(){
+ const n=Q.n,on=new Set(),pt=a=>`${(100*Math.sin(a)).toFixed(1)} ${(-100*Math.cos(a)).toFixed(1)}`;
+ ui.innerHTML=head(Q.say)+`<div class="ask"><span>這張餅切成 ${n} 片，點一點要給客人的</span></div><div id="work"><svg id="pie" viewBox="-108 -108 216 216">${Array.from({length:n},(_,i)=>`<path role="button" tabindex="0" aria-label="第 ${i+1} 片" aria-pressed="false" data-i="${i}" d="M0 0L${pt(i*2*Math.PI/n)}A100 100 0 0 1 ${pt((i+1)*2*Math.PI/n)}z" fill="#ecc27a"/>`).join('')}</svg><button class="go" id="give">包起來</button></div><div class="msg" id="msg" hidden role="status"></div>`;
+ $('#pie').querySelectorAll('path').forEach(p=>{const f=()=>{if(locked)return;const i=p.dataset.i;on.has(i)?on.delete(i):on.add(i);p.setAttribute('fill',on.has(i)?'#c92a2a':'#ecc27a');p.setAttribute('aria-pressed',on.has(i));beep(on.has(i)?740:480)};p.onclick=f;p.onkeydown=e=>{if(e.key==' '){e.preventDefault();f()}}});
+ const give=()=>{if(locked||!on.size)return;on.size===Q.ans?right('pie',()=>serve(Q.gain)):wrong('pie',Q.h,Q.ans+' 片',()=>serve(Q.gain))};
+ $('#give').onclick=give;onKey=c=>c=='ok'&&give();
+}
+function serve(g){
+ clearInterval(timer);onKey=null;const m=[[3,2,1,1],[10,6,3,3]][S.lv]||[15,10,5,5],tip=m[left>50?0:left>20?1:2]+(has('lamp')?m[3]:0);D.inc+=g;D.tip+=tip;D.i++;face(1);
+ ui.innerHTML=`<div class="say">謝謝老闆，好香喔！</div><h2 style="margin-top:14px">收到 ${g} 元，小費 ${tip} 元</h2><button class="go" id="nx">${D.i<D.list.length?'下一位客人':'打烊算帳'}</button>`;
+ $('#nx').onclick=next;$('#nx').focus();
+}
+function endDay(){
+ clearInterval(timer);guest=null;scene();miss=0;const all=D.inc+D.tip,mat=S.lv?Math.round(D.inc*.4/5)*5:Math.round(D.inc*.4),ans=all-mat;
+ if(S.lv<2){S.cash+=ans;S.day++;save();hud();return shop(ans,`<p>收到 <b>${all}</b> 元，買材料花了 <b>${mat}</b> 元。</p>`)}
+ Q={};askNum('book','今天的利潤是多少？','元',ans,['利潤＝收入－材料費。',`${all}－${mat}，從個位開始減，不夠就借位。`],()=>{S.cash+=ans;S.day++;save();hud();shop(ans)},'',
+ `<h2>打烊了，來算帳！</h2><p>今天收入（加上小費）<b>${all}</b> 元，買材料花了 <b>${mat}</b> 元。</p>`);
+}
+function shop(p,x=''){
+ const st=p!=null?`<h2>今天賺了 ${p} 元！</h2>${x}<p>一次就答對的題數：</p><div class="stats">${Object.entries(D.ok).map(([k,v])=>`<span>${KIND()[k]} <b>${v[0]}／${v[1]}</b></span>`).join('')}</div>`:'';
+ const lack=UP.filter(u=>!has(u.id)).map(u=>cost(u)-S.cash);
+ ui.innerHTML=(st||'<h2>升級攤位</h2>')+`<p>${!lack.length?'全部升級完成，你是夜市傳奇老闆！':lack.some(x=>x<=0)?'存錢筒有 '+S.cash+' 元，想買什麼？':'再存 '+Math.min(...lack)+' 元就能買下一個升級。'}</p><div class="shop">${UP.map(u=>`<button data-u="${u.id}" ${has(u.id)||S.cash<cost(u)?'disabled':''}><b>${u.n}</b>${u.d}<br>${has(u.id)?'已經有了':cost(u)+' 元'}</button>`).join('')}</div><div class="row"><button class="go" id="nd">開始第 ${S.day} 天</button><button class="alt" id="hm">回首頁</button></div>`;
+ ui.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id==b.dataset.u);if(has(u.id)||S.cash<cost(u))return;S.cash-=cost(u);S.own.push(u.id);save();hud();scene();beep(520,660,780,1040);shop()});
+ $('#nd').onclick=startDay;$('#hm').onclick=home;
+}
+function home(){
+ clearInterval(timer);onKey=null;guest={t:2,h:'#2a1a1f',s:'#e8a33d',k:'#f2c49b'};mood=1;scene();hud();
+ ui.innerHTML=`<h1>夜市小老闆</h1><p>算錢、找零、切蔥油餅。把小攤子變成夜市最紅的店！</p><p>你是幾年級？</p><div class="levels">${LV.map((l,i)=>`<button data-l="${i}" aria-pressed="${S.lv==i}"><b>${l.n}</b>${l.d}</button>`).join('')}</div><div class="row"><button class="go" id="st">${S.day>1?'繼續第 '+S.day+' 天':'開始營業'}</button>${S.day>1?'<button class="alt" id="up">升級攤位</button><button class="alt" id="rs">重新開始</button>':''}</div><p><label for="nm">幫攤子取名字（買招牌後會掛上去）</label><br><input id="nm" maxlength="6" placeholder="小老闆" value="${esc(S.name)}"></p><p><a href="index.html" style="color:inherit;display:inline-block;padding:10px 0">回遊戲館</a></p>`;
+ ui.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{toLv(+b.dataset.l);save();home();$(`[data-l="${b.dataset.l}"]`).focus({preventScroll:true})});
+ $('#nm').oninput=e=>{S.name=e.target.value.trim();save();scene()};
+ $('#st').onclick=startDay;if($('#up'))$('#up').onclick=()=>shop();
+ if($('#rs'))$('#rs').onclick=()=>{const b=$('#rs');if(b.dataset.y){Object.assign(S,zero());save();home()}else{b.dataset.y=1;b.textContent='確定？這個年級會重來'}};
+}
+addEventListener('keydown',e=>{if(!onKey||e.target.id=='nm')return;if(/^\d$/.test(e.key))onKey(e.key);else if(e.key=='Backspace')onKey('x');else if(e.key=='Enter'){e.preventDefault();onKey('ok')}});
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+const boot=d=>{if(d&&d.S)S=Object.assign(fresh(),d.S);home()};
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>親子學習遊戲館</title>
+<meta name="description" content="給幼兒園到國小孩子的免費學習小遊戲，依低年級、中年級、高年級分類：注音ABC配對、怪獸迷宮大冒險、數學遊戲盒、殭屍迷宮知識闖關、夜市小老闆、消失的校長。">
+<meta property="og:title" content="親子學習遊戲館">
+<meta property="og:description" content="依年級挑遊戲：低年級、中年級、高年級，手機平板電腦都能玩。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{
+  --paper:#FFF9EE; --ink:#23304A; --soft:#5E6A83; --line:#23304A;
+  --sun:#FFD25E; --tomato:#F57A5E; --sky:#6AA8EC; --leaf:#5CC08A; --night:#14261D;
+  --low:#FF9F6B; --mid:#6AA8EC; --high:#9B7BE0;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background-image:radial-gradient(#F1E4C8 1.5px,transparent 1.5px);background-size:22px 22px}
+.wrap{max-width:980px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+header{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badges span{font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:700;font-size:22px;width:44px;height:44px;display:grid;place-items:center;
+  border:3px solid var(--line);border-radius:12px;box-shadow:0 4px 0 var(--line)}
+.badges span:nth-child(1){background:var(--tomato);transform:rotate(-5deg)}
+.badges span:nth-child(2){background:var(--sun);transform:rotate(4deg)}
+.badges span:nth-child(3){background:var(--sky);transform:rotate(-3deg)}
+.badges span:nth-child(4){background:var(--leaf);transform:rotate(5deg)}
+h1{margin:6px 0 0;font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.15}
+.lead{margin:0;color:var(--soft);font-size:17px;max-width:40em}
+
+/* 年級入口 */
+.pick{font-weight:900;font-size:18px;margin:0 0 10px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.lv{font:inherit;color:var(--ink);cursor:pointer;text-align:left;border:3px solid var(--line);border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;gap:2px;transition:transform .1s,box-shadow .1s}
+.lv b{font-size:clamp(20px,4.6vw,28px);font-weight:900;line-height:1.2}
+.lv small{font-size:14px;font-weight:700;opacity:.85}
+.lv .ic{font-size:30px;line-height:1;margin-bottom:4px}
+.lv.low{background:#FFE3D1}.lv.mid{background:#DCEBFB}.lv.high{background:#EAE2FB}
+.lv[aria-pressed="true"].low{background:var(--low)}
+.lv[aria-pressed="true"].mid{background:var(--mid)}
+.lv[aria-pressed="true"].high{background:var(--high);color:#fff}
+.lv[aria-pressed="true"]{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.lv:focus-visible,.all:focus-visible,.card:focus-visible{outline:4px solid var(--sky);outline-offset:4px}
+.all{font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
+.all[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bar{display:flex;justify-content:flex-end;margin-bottom:22px}
+
+/* 分區 */
+section{margin-bottom:34px}
+.sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:8px;border-bottom:3px dashed #E6D7B8}
+.sec h2{margin:0;font-size:26px;font-weight:900}
+.sec span{color:var(--soft);font-weight:700}
+.sec i{font-style:normal;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);align-self:center}
+#low .sec i{background:var(--low)}#mid .sec i{background:var(--mid)}#high .sec i{background:var(--high)}
+
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:3px solid var(--line);border-radius:20px;
+  box-shadow:0 6px 0 var(--line);overflow:hidden;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--line)}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.art{height:120px;display:grid;place-items:center;border-bottom:3px solid var(--line);font-size:54px;line-height:1}
+.art .glyph{font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:700;font-size:44px;letter-spacing:.06em}
+.a1{background:#D9F0FF}.a1 .z{color:#ff6b4a}.a1 .e{color:#7b61ff}
+.a2{background:var(--sun)}
+.a4{background:#7DD87A}
+.a3{background:radial-gradient(120% 90% at 50% 0%,#2a4d39,var(--night));color:#f4e7a1}
+.a5{background:#F28A6A}
+.a6{background:#CDB6EC}
+.body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{margin:0;font-size:22px;font-weight:900}
+.age{align-self:flex-start;font-size:13px;font-weight:700;border:2px solid var(--line);border-radius:999px;padding:1px 10px;background:var(--paper)}
+.body p{margin:0;color:var(--soft);font-size:15px}
+.play{margin-top:auto;padding-top:10px;font-weight:900;color:var(--ink)}
+.play::after{content:" →"}
+.soon{border:3px dashed #CDBE9E;border-radius:20px;display:grid;place-items:center;text-align:center;color:var(--soft);padding:24px;min-height:180px;font-weight:700}
+.soon span{display:block;font-size:34px;margin-bottom:6px}
+footer{margin-top:20px;color:var(--soft);font-size:14px;line-height:1.8}
+footer b{color:var(--ink)}
+@media (max-width:420px){.lv{padding:12px 10px 10px}.lv small{font-size:12px}.lv .ic{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badges" aria-hidden="true"><span>ㄅ</span><span>A</span><span>1</span><span>+</span></div>
+    <h1>親子學習遊戲館</h1>
+    <p class="lead">給幼兒園到國小孩子的學習小遊戲。打開就能玩，不用下載、不用註冊，手機、平板、電腦都可以。</p>
+  </header>
+
+  <p class="pick">選年級，看適合的遊戲</p>
+  <div class="levels" role="group" aria-label="選擇年級">
+    <button class="lv low" data-lv="low" aria-pressed="false"><span class="ic" aria-hidden="true">🌱</span><b>低年級</b><small>大班～二年級</small></button>
+    <button class="lv mid" data-lv="mid" aria-pressed="false"><span class="ic" aria-hidden="true">🌳</span><b>中年級</b><small>三～四年級</small></button>
+    <button class="lv high" data-lv="high" aria-pressed="false"><span class="ic" aria-hidden="true">🚀</span><b>高年級</b><small>五～六年級</small></button>
+  </div>
+  <div class="bar"><button class="all" data-lv="all" aria-pressed="true">看全部遊戲</button></div>
+
+  <section id="low">
+    <div class="sec"><i></i><h2>低年級</h2><span>大班～二年級</span></div>
+    <div class="grid">
+      <a class="card" href="zhuyin-abc.html">
+        <div class="art a1"><span class="glyph"><span class="z">ㄅㄆㄇ</span> <span class="e">ABC</span></span></div>
+        <div class="body">
+          <span class="age">幼兒園大班</span>
+          <h3>注音ABC配對樂園</h3>
+          <p>聽聲音、看圖片，找出對的注音和英文字母。還有撈魚、射氣球、套圈圈三個小遊戲。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="monster-maze.html">
+        <div class="art a4">👾</div>
+        <div class="body">
+          <span class="age">大班～一年級</span>
+          <h3>怪獸迷宮大冒險</h3>
+          <p>在叢林迷宮裡吃金幣、躲怪獸，沿路闖過數學、英文和ㄅㄆㄇ關卡。題目有注音，也可以按喇叭聽。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="math-games.html">
+        <div class="art a2"><span class="glyph">+ −</span></div>
+        <div class="body">
+          <span class="age">大班～二年級</span>
+          <h3>數學遊戲盒</h3>
+          <p>數數、加減法、認識時鐘和錢幣、找形狀。進去後選孩子的年級就會出對應的題目。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="night-market.html">
+        <div class="art a5">🏮</div>
+        <div class="body">
+          <span class="age">一～二年級</span>
+          <h3>夜市小老闆</h3>
+          <p>當夜市老闆，算算客人要付多少錢，再點錢幣找零。一年級的題目有注音。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="escape-room.html">
+        <div class="art a6">🗝️</div>
+        <div class="body">
+          <span class="age">一～二年級</span>
+          <h3>消失的校長</h3>
+          <p>校長不見了！看時鐘、認字、玩影子，找到線索打開門。一年級的題目有注音。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="mid">
+    <div class="sec"><i></i><h2>中年級</h2><span>三～四年級</span></div>
+    <div class="grid">
+      <a class="card" href="math-games.html">
+        <div class="art a2"><span class="glyph">× ÷</span></div>
+        <div class="body">
+          <span class="age">三～四年級</span>
+          <h3>數學遊戲盒</h3>
+          <p>乘除法、分數和小數、時間計算、周長面積。進去後選三年級或四年級，也可以分兩隊比賽。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="night-market.html">
+        <div class="art a5">🏮</div>
+        <div class="body">
+          <span class="age">三～四年級</span>
+          <h3>夜市小老闆</h3>
+          <p>經營夜市攤位，用乘除法算錢，切蔥油餅學分數，賺到錢就能升級攤位。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="escape-room.html">
+        <div class="art a6">🗝️</div>
+        <div class="body">
+          <span class="age">三～四年級</span>
+          <h3>消失的校長</h3>
+          <p>闖過四個房間，用數學、國語和自然的線索解開門鎖，找出校長躲在哪裡。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="high">
+    <div class="sec"><i></i><h2>高年級</h2><span>五～六年級</span></div>
+    <div class="grid">
+      <a class="card" href="zombie-maze.html">
+        <div class="art a3">🧟</div>
+        <div class="body">
+          <span class="age">五年級</span>
+          <h3>殭屍迷宮大逃亡</h3>
+          <p>在夜晚的迷宮裡躲殭屍，沿路回答國語、英語、數學、社會、自然的題目才能逃出去。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="math-games.html">
+        <div class="art a2"><span class="glyph"><sup style="font-size:.55em">1</sup>⁄<sub style="font-size:.55em">2</sub> %</span></div>
+        <div class="body">
+          <span class="age">五～六年級</span>
+          <h3>數學遊戲盒</h3>
+          <p>公因數公倍數、分數乘除、打折、圓面積和體積。進去後選五年級或六年級就能開始。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="night-market.html">
+        <div class="art a5">🏮</div>
+        <div class="body">
+          <span class="age">五～六年級</span>
+          <h3>夜市小老闆</h3>
+          <p>接派對大訂單，用公因數、比和打折算錢，把小攤子變成夜市名店。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+      <a class="card" href="escape-room.html">
+        <div class="art a6">🗝️</div>
+        <div class="body">
+          <span class="age">五～六年級</span>
+          <h3>消失的校長</h3>
+          <p>解開成語典故、科學實驗和證詞推理，一關一關找出校長的下落。</p>
+          <span class="play">開始玩</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>給家長：</b>遊戲紀錄（星星、最佳成績、設定）只存在這台裝置的瀏覽器裡，不會上傳。換手機或清除瀏覽資料後會重新開始。</p>
+  </footer>
+</div>
+<script>
+(function(){
+  var btns=document.querySelectorAll('[data-lv]'),secs=['low','mid','high'];
+  function show(lv){
+    if(secs.indexOf(lv)<0)lv='all';
+    secs.forEach(function(s){document.getElementById(s).hidden=!(lv==='all'||lv===s)});
+    btns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lv===lv))});
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    var lv=b.dataset.lv;
+    if(b.getAttribute('aria-pressed')==='true'&&lv!=='all')lv='all';
+    try{history.replaceState(null,'',lv==='all'?location.pathname:'#'+lv)}catch(e){}
+    show(lv);
+  })});
+  show(location.hash.slice(1));
+  addEventListener('hashchange',function(){show(location.hash.slice(1))});
+})();
+</script>
+</body>
+</html>
