@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>親子學習遊戲館</title>
-<meta name="description" content="給幼兒園到國小孩子的免費學習小遊戲：注音ABC配對、數學遊戲盒、殭屍迷宮知識闖關。">
+<meta name="description" content="給幼兒園到國小孩子的免費學習小遊戲：注音ABC配對、怪獸迷宮大冒險、數學遊戲盒、殭屍迷宮知識闖關。">
 <meta property="og:title" content="親子學習遊戲館">
-<meta property="og:description" content="注音ABC配對、數學遊戲盒、殭屍迷宮知識闖關，手機平板電腦都能玩。">
+<meta property="og:description" content="注音ABC配對、怪獸迷宮大冒險、數學遊戲盒、殭屍迷宮知識闖關，手機平板電腦都能玩。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
@@ -32,7 +32,7 @@ header{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
 h1{margin:6px 0 0;font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.15}
 .lead{margin:0;color:var(--soft);font-size:17px;max-width:40em}
 .grid{display:grid;grid-template-columns:1fr;gap:20px}
-@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
 .card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:3px solid var(--line);border-radius:20px;
   box-shadow:0 6px 0 var(--line);overflow:hidden;transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--line)}
@@ -42,6 +42,7 @@ h1{margin:6px 0 0;font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.1
 .art .glyph{font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:700;font-size:46px;letter-spacing:.06em}
 .a1{background:#D9F0FF}.a1 .z{color:#ff6b4a}.a1 .e{color:#7b61ff}
 .a2{background:var(--sun)}
+.a4{background:#7DD87A}
 .a3{background:radial-gradient(120% 90% at 50% 0%,#2a4d39,var(--night));color:#f4e7a1}
 .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
 .body h2{margin:0;font-size:22px;font-weight:900}
@@ -69,6 +70,16 @@ footer b{color:var(--ink)}
         <span class="age">幼兒園大班</span>
         <h2>注音ABC配對樂園</h2>
         <p>聽聲音、看圖片，找出對的注音和英文字母。還有撈魚、射氣球、套圈圈三個小遊戲。</p>
+        <span class="play">開始玩</span>
+      </div>
+    </a>
+
+    <a class="card" href="monster-maze.html">
+      <div class="art a4">👾</div>
+      <div class="body">
+        <span class="age">大班～一年級</span>
+        <h2>怪獸迷宮大冒險</h2>
+        <p>在叢林迷宮裡吃金幣、躲怪獸，沿路闖過數學、英文和ㄅㄆㄇ關卡。題目有注音，也可以按喇叭聽。</p>
         <span class="play">開始玩</span>
       </div>
     </a>
